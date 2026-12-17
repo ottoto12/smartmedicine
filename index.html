@@ -1,0 +1,4690 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Smart Medicine - 스마트 복약 & 컨디션 다이어리</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+
+      --bg-page: #FFFAF0;
+      --bg-surface: #FFFFFF;
+      --bg-inset: #FFF3E6;
+      --border-hairline: #F2DFCE;
+      --border-strong: #E5C9B3;
+
+      --ink-primary: #2B2122;
+      --ink-secondary: #685857;
+      --ink-muted: #9A8988;
+
+      --color-main: #FE8791;
+      --color-main-hover: #F4747F;
+      --color-main-text: #C74350;
+      --color-main-bg: #FFF0F2;
+      --color-main-border: #FCC6CB;
+
+      --color-sub: #FEA886;
+      --color-sub-hover: #F59670;
+      --color-sub-text: #B65730;
+      --color-sub-bg: #FFF3EC;
+      --color-sub-border: #FDD4C1;
+
+      --radius-panel: 12px;
+      --radius-control: 8px;
+      --radius-tag: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    svg.ico {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    svg.ico-sm {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ================= Header & Navigation ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background-color: var(--color-main);
+      color: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-mark svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding-left: 10px;
+      border-left: 1px solid var(--border-hairline);
+      display: none;
+    }
+
+    @media (min-width: 880px) {
+      .brand-sub {
+        display: inline-block;
+      }
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav {
+        display: flex;
+      }
+    }
+
+    .d-nav-btn {
+      position: relative;
+      height: 100%;
+      padding: 0 14px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 0.15s;
+    }
+
+    .d-nav-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .d-nav-btn.active {
+      color: var(--color-main-text);
+      font-weight: 700;
+    }
+
+    .d-nav-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: -1px;
+      height: 2px;
+      background-color: var(--color-main);
+    }
+
+    .guide-trigger-btn {
+      height: 34px;
+      padding: 0 12px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .guide-trigger-btn:hover {
+      background-color: var(--bg-inset);
+      color: var(--ink-primary);
+    }
+
+    /* ================= Main Workspace ================= */
+    .workspace {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 88px;
+    }
+
+    @media (min-width: 768px) {
+      .workspace {
+        padding: 28px 20px 48px;
+      }
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (min-width: 768px) {
+      .split-layout {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 24px;
+      }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ================= Editorial Panels ================= */
+    .panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-panel);
+      padding: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .panel-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background-color: var(--bg-inset);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .panel-desc {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    /* ================= Guide Banner ================= */
+    .guide-banner {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--color-main);
+      border-radius: var(--radius-panel);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .guide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .guide-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guide-steps {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    @media (min-width: 768px) {
+      .guide-steps {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+    }
+
+    .guide-step-item {
+      background-color: var(--bg-inset);
+      padding: 12px;
+      border-radius: var(--radius-control);
+    }
+
+    .guide-step-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--color-sub-text);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .guide-step-item strong {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .guide-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ================= Buttons & Controls ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-control);
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: var(--color-main);
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-main-hover);
+    }
+
+    .btn-sage {
+      background-color: var(--color-sub-bg);
+      color: var(--color-sub-text);
+      border-color: var(--color-sub-border);
+    }
+
+    .btn-sage:hover {
+      background-color: #FFE7D9;
+    }
+
+    .btn-sage.completed {
+      background-color: var(--color-sub);
+      color: var(--ink-primary);
+      border-color: var(--color-sub);
+      font-weight: 700;
+    }
+
+    .btn-rose {
+      background-color: var(--color-main-bg);
+      color: var(--color-main-text);
+      border-color: var(--color-main-border);
+    }
+
+    .btn-rose:hover {
+      background-color: #FFE2E6;
+    }
+
+    .btn-rose.active-rose {
+      background-color: var(--color-main);
+      color: var(--ink-primary);
+      border-color: var(--color-main);
+      font-weight: 700;
+    }
+
+    .btn-outline {
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      border-color: var(--border-hairline);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--bg-inset);
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .icon-btn-del {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn-del:hover {
+      background-color: var(--bg-inset);
+      color: var(--color-main-text);
+    }
+
+    /* ================= Status Summary Banner ================= */
+    .status-journal-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-panel);
+      padding: 20px;
+    }
+
+    .status-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .date-eyebrow {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .cycle-headline {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin-top: 4px;
+    }
+
+    .cycle-meta-line {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .auto-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-tag);
+      background-color: var(--color-sub-bg);
+      color: var(--color-sub-text);
+      border: 1px solid var(--color-sub-border);
+    }
+
+    .dday-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .dday-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: var(--radius-tag);
+      background-color: var(--color-sub-bg);
+      color: var(--color-sub-text);
+      border: 1px solid var(--color-sub-border);
+    }
+
+    /* ================= Medication Time Slots ================= */
+    .slot-group {
+      margin-top: 16px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      overflow: hidden;
+    }
+
+    .slot-header {
+      background-color: var(--bg-inset);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .slot-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .slot-batch-btn {
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .slot-batch-btn:hover {
+      border-color: var(--color-main);
+      color: var(--color-main-text);
+    }
+
+    .slot-batch-btn.done {
+      background-color: var(--color-main-bg);
+      border-color: var(--color-main-border);
+      color: var(--color-main-text);
+    }
+
+    .med-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      cursor: pointer;
+    }
+
+    .med-row:last-child {
+      border-bottom: none;
+    }
+
+    .med-row:hover {
+      background-color: #FFFDF9;
+    }
+
+    .med-row.checked {
+      background-color: #FFF7F8;
+    }
+
+    .med-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .check-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bg-surface);
+      flex-shrink: 0;
+    }
+
+    .med-row.checked .check-box {
+      background-color: var(--color-main);
+      border-color: var(--color-main);
+    }
+
+    .med-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .med-row.checked .med-name {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .rx-dday {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background-color: var(--color-sub-bg);
+      color: var(--color-sub-text);
+      border: 1px solid var(--color-sub-border);
+    }
+
+    /* ================= PRN Section ================= */
+    .prn-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .sub-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .prn-chip {
+      height: 32px;
+      padding: 0 11px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-inset);
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .prn-chip:hover {
+      border-color: var(--ink-primary);
+      background-color: var(--bg-surface);
+    }
+
+    .prn-log-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .prn-log-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 11px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-page);
+      font-size: 12.5px;
+    }
+
+    .relief-seg {
+      display: inline-flex;
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      overflow: hidden;
+      background-color: var(--bg-surface);
+    }
+
+    .relief-opt {
+      border: none;
+      border-right: 1px solid var(--border-hairline);
+      background: transparent;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .relief-opt:last-child {
+      border-right: none;
+    }
+
+    .relief-opt.sel-better {
+      background-color: var(--color-main);
+      color: var(--ink-primary);
+    }
+
+    .relief-opt.sel-same {
+      background-color: var(--color-sub);
+      color: var(--ink-primary);
+    }
+
+    .relief-opt.sel-worse {
+      background-color: var(--ink-primary);
+      color: var(--bg-surface);
+    }
+
+    /* ================= Symptom Logging ================= */
+    .sym-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .sym-cat-btn {
+      padding: 10px 8px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sym-cat-btn:hover {
+      background-color: var(--bg-inset);
+    }
+
+    .sym-cat-btn.selected {
+      border-color: var(--color-main);
+      background-color: var(--color-main-bg);
+      color: var(--color-main-text);
+    }
+
+    .sym-cat-btn.selected-ai {
+      border-color: var(--color-main);
+      background-color: var(--color-main);
+      color: var(--ink-primary);
+    }
+
+    .sym-drawer {
+      margin-top: 12px;
+      padding: 14px;
+      background-color: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sym-drawer.open {
+      display: flex;
+    }
+
+    .intensity-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .level-btn {
+      height: 34px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .level-btn.active {
+      background-color: var(--color-main);
+      border-color: var(--color-main);
+      color: var(--ink-primary);
+    }
+
+    .sym-log-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sym-log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 9px 11px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-page);
+      font-size: 13px;
+    }
+
+    .lv-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background-color: var(--color-main-bg);
+      color: var(--color-main-text);
+      border: 1px solid var(--color-main-border);
+      margin-left: 5px;
+    }
+
+    /* ================= Forms & Inputs ================= */
+    .input-ctrl, .select-ctrl, .textarea-ctrl {
+      width: 100%;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 13.5px;
+      padding: 9px 11px;
+      outline: none;
+    }
+
+    .input-ctrl:focus, .select-ctrl:focus, .textarea-ctrl:focus {
+      border-color: var(--color-main);
+    }
+
+    .textarea-ctrl {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
+    }
+
+    /* ================= Calendar Tab ================= */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .cal-month-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1 / 1.05;
+      border-radius: var(--radius-control);
+      border: 1px solid transparent;
+      background-color: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .cal-cell:hover:not(.empty) {
+      border-color: var(--border-strong);
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .cal-cell.today {
+      border-color: var(--color-main);
+      font-weight: 800;
+    }
+
+    .cal-cell.selected {
+      background-color: var(--bg-surface);
+      box-shadow: inset 0 0 0 2px var(--color-main);
+    }
+
+    .cal-cell.period-actual {
+      background-color: var(--color-main-bg);
+      color: var(--color-main-text);
+    }
+
+    .cal-cell.period-pred {
+      background-color: #FFF9FA;
+      border: 1px dashed var(--color-main);
+      color: var(--color-main-text);
+    }
+
+    .cal-dots {
+      display: flex;
+      gap: 3px;
+      height: 6px;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background-color: var(--bg-inset);
+      padding: 3px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 10px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .day-entry-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .day-entry-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-page);
+      font-size: 13px;
+    }
+
+    .day-entry-row.type-event {
+      border-left: 3px solid var(--color-sub);
+    }
+
+    .day-entry-row.type-memo {
+      border-left: 3px solid var(--color-main);
+    }
+
+    /* ================= Pharmacy & OTC Tab ================= */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .filter-pill {
+      height: 30px;
+      padding: 0 11px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-pill:hover {
+      background-color: var(--bg-inset);
+    }
+
+    .filter-pill.active {
+      background-color: var(--color-main);
+      border-color: var(--color-main);
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .sym-sub-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-control);
+      background-color: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .sym-sub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .sym-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sym-chip {
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .sym-chip:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-page);
+    }
+
+    .sym-chip.active {
+      background-color: var(--color-sub);
+      border-color: var(--color-sub);
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .sym-detail-callout {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-control);
+      background-color: var(--color-sub-bg);
+      border: 1px solid var(--color-sub-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .sym-detail-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-sub-text);
+      margin-bottom: 2px;
+    }
+
+    .sym-detail-desc {
+      font-size: 12.5px;
+      color: var(--ink-primary);
+      line-height: 1.45;
+    }
+
+    .otc-sym-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .otc-sym-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background-color: var(--bg-surface);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .otc-sym-tag.matched {
+      background-color: var(--color-sub-bg);
+      color: var(--color-sub-text);
+      border-color: var(--color-sub-border);
+    }
+
+    .otc-notice {
+      background-color: var(--color-sub-bg);
+      border: 1px solid var(--color-sub-border);
+      border-radius: var(--radius-control);
+      padding: 11px 13px;
+      font-size: 12.5px;
+      color: var(--color-sub-text);
+      line-height: 1.5;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .otc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .otc-item {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      padding: 14px;
+      background-color: var(--bg-page);
+    }
+
+    .otc-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .otc-cat-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background-color: var(--bg-inset);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 4px;
+    }
+
+    .otc-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .otc-grid-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .otc-grid-meta strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .otc-caution {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 12px;
+      color: var(--color-main-text);
+      line-height: 1.45;
+    }
+
+    .otc-dosage-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background-color: var(--color-main-bg);
+      border: 1px solid var(--color-main-border);
+      font-size: 12px;
+      color: #362026;
+      line-height: 1.45;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .otc-dosage-box svg {
+      color: var(--color-main-text);
+      margin-top: 2px;
+    }
+
+    .otc-dosage-disclaimer {
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: var(--radius-control);
+      background-color: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .pharmacy-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .pharmacy-row {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      padding: 12px;
+      background-color: var(--bg-page);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .dist-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background-color: var(--color-sub-bg);
+      color: var(--color-sub-text);
+      border: 1px solid var(--color-sub-border);
+      white-space: nowrap;
+    }
+
+    /* ================= AI Prompt Tab ================= */
+    .purpose-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+
+    .purpose-btn {
+      padding: 10px 12px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .purpose-btn:hover {
+      background-color: var(--bg-inset);
+    }
+
+    .purpose-btn.active {
+      border-color: var(--color-main);
+      background-color: var(--color-main-bg);
+    }
+
+    .sev-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .sev-btn {
+      height: 34px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sev-btn.active {
+      background-color: var(--color-main);
+      border-color: var(--color-main);
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .chk-box-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      background-color: var(--bg-inset);
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .chk-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .chk-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--color-main);
+    }
+
+    .prompt-output-area {
+      width: 100%;
+      min-height: 290px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.65;
+      resize: vertical;
+    }
+
+    /* ================= Analytics & Settings Tab ================= */
+    .stat-callout {
+      background-color: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .stat-big {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin: 2px 0 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--bg-inset);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--color-main);
+      transition: width 0.25s;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+
+    .bar-name {
+      width: 78px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 7px;
+      background-color: var(--bg-inset);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill-rose {
+      height: 100%;
+      background-color: var(--color-main);
+    }
+
+    .history-chip {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+    }
+
+    .clinic-summary-box {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-line;
+      margin-bottom: 10px;
+    }
+
+    /* ================= Main Home Page (Mascot & Speech Bubble) ================= */
+    .home-stage {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 8px 4px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .speech-bubble-wrap {
+      width: 100%;
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .speech-bubble {
+      position: relative;
+      width: 100%;
+      min-height: 116px;
+      background-color: #FFFFFF;
+      border: 7px solid #FFD5DC;
+      box-shadow: 0 0 0 3.5px #362026;
+      border-radius: 34px;
+      padding: 20px 24px;
+      color: var(--ink-primary);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .speech-bubble.clickable {
+      cursor: pointer;
+    }
+
+    .speech-bubble.clickable:hover {
+      background-color: #FFFDFB;
+      transform: translateY(-1px);
+    }
+
+    .speech-tail-svg {
+      position: absolute;
+      left: 38px;
+      bottom: -27px;
+      width: 46px;
+      height: 30px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .speech-welcome-text {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.65;
+      color: var(--ink-primary);
+      word-break: keep-all;
+    }
+
+    .speech-res-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: var(--color-main-bg);
+      color: var(--color-main-text);
+      border: 1px solid var(--color-main-border);
+      margin-bottom: 8px;
+    }
+
+    .speech-res-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #362026;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      word-break: keep-all;
+    }
+
+    .speech-res-body {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      word-break: keep-all;
+    }
+
+    .speech-res-caution {
+      margin-top: 4px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background-color: var(--color-sub-bg);
+      border: 1px solid var(--color-sub-border);
+      font-size: 12.5px;
+      color: var(--color-sub-text);
+      line-height: 1.5;
+    }
+
+    .speech-dosage-box {
+      margin-top: 3px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background-color: var(--color-main-bg);
+      border: 1.5px solid var(--color-main-border);
+      font-size: 12.5px;
+      color: #362026;
+      line-height: 1.5;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .speech-dosage-box svg {
+      color: var(--color-main-text);
+      margin-top: 2px;
+    }
+
+    .speech-mini-dosage {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background-color: var(--color-main-bg);
+      border: 1px solid var(--color-main-border);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--color-main-text);
+      line-height: 1.4;
+    }
+
+    .speech-med-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .speech-med-mini-item {
+      padding: 8px 11px;
+      border-radius: 10px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-hairline);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .speech-cta-row {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .speech-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background-color: var(--color-main);
+      color: #2B2122;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1.5px solid #362026;
+      cursor: pointer;
+    }
+
+    .speech-cta-btn:hover {
+      background-color: var(--color-main-hover);
+    }
+
+    .mascot-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0 12px;
+      min-height: 224px;
+    }
+
+    .mascot-svg {
+      width: 210px;
+      height: 220px;
+      display: block;
+      user-select: none;
+    }
+
+    .mascot-svg.idle-float {
+      animation: mascotFloat 2.8s ease-in-out infinite;
+    }
+
+    @keyframes mascotFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .home-search-box {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .home-search-form {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #FFFFFF;
+      border: 2px solid #362026;
+      border-radius: 999px;
+      padding: 5px 6px 5px 18px;
+    }
+
+    .home-search-form:focus-within {
+      border-color: var(--color-main);
+    }
+
+    .home-search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      color: var(--ink-primary);
+      outline: none;
+      height: 36px;
+    }
+
+    .home-search-input::placeholder {
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    .home-clear-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background-color: var(--bg-inset);
+      color: var(--ink-secondary);
+      font-size: 14px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .home-clear-btn.visible {
+      display: inline-flex;
+    }
+
+    .home-search-submit {
+      height: 38px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1.5px solid #362026;
+      background-color: var(--color-main);
+      color: #2B2122;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .home-search-submit:hover {
+      background-color: var(--color-main-hover);
+    }
+
+    .home-popular-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .popular-chip {
+      height: 29px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background-color: #FFFFFF;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .popular-chip:hover {
+      background-color: var(--color-sub-bg);
+      border-color: var(--color-sub);
+      color: var(--color-sub-text);
+    }
+
+    .otc-item.highlighted-card {
+      border: 2px solid var(--color-main);
+      background-color: var(--color-main-bg);
+    }
+
+    /* ================= Mobile Bottom Navigation ================= */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      z-index: 30;
+    }
+
+    @media (min-width: 768px) {
+      .mobile-nav {
+        display: none;
+      }
+    }
+
+    .m-nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .m-nav-btn.active {
+      color: var(--color-main-text);
+      font-weight: 700;
+    }
+
+    /* ================= Modals & Toast ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(28, 37, 34, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-panel);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--ink-primary);
+      color: var(--bg-surface);
+      padding: 9px 16px;
+      border-radius: var(--radius-control);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 768px) {
+      .toast {
+        bottom: 28px;
+      }
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Header Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchTab('home')" style="cursor: pointer;" title="메인 홈으로 이동">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <g transform="rotate(-45 12 12)">
+              <path d="M8 7.5 H12 V16.5 H8 A4.5 4.5 0 0 1 8 7.5 Z" fill="#FFFFFF"/>
+              <rect x="3.5" y="7.5" width="17" height="9" rx="4.5" stroke="#FFFFFF" stroke-width="1.85"/>
+              <line x1="12" y1="7.5" x2="12" y2="16.5" stroke="#FFFFFF" stroke-width="1.85"/>
+            </g>
+          </svg>
+        </div>
+        <span class="brand-title">Smart Medicine</span>
+        <span class="brand-sub">스마트 복약 & 컨디션 다이어리</span>
+      </div>
+
+      <nav class="desktop-nav" aria-label="주 메뉴">
+        <button type="button" class="d-nav-btn active" data-tab="home" onclick="switchTab('home')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          홈
+        </button>
+        <button type="button" class="d-nav-btn" data-tab="today" onclick="switchTab('today')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          오늘 체크
+        </button>
+        <button type="button" class="d-nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          달력·일정
+        </button>
+        <button type="button" class="d-nav-btn" data-tab="pharmacy" onclick="switchTab('pharmacy')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          약국·약 안내
+        </button>
+        <button type="button" class="d-nav-btn" data-tab="ai" onclick="switchTab('ai')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          AI 프롬프트
+        </button>
+        <button type="button" class="d-nav-btn" data-tab="settings" onclick="switchTab('settings')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          분석·설정
+        </button>
+      </nav>
+
+      <button type="button" class="guide-trigger-btn" onclick="openGuide()">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        사용 안내
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Dismissible 3-Step Guide Banner -->
+    <section class="guide-banner" id="guideBanner" style="display: none;">
+      <div class="guide-header">
+        <div class="guide-title">
+          <svg class="ico ico-sm" style="color: var(--color-main-text);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          Smart Medicine 사용 안내
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="dismissGuide()">닫기</button>
+      </div>
+      <div class="guide-steps">
+        <div class="guide-step-item">
+          <span class="guide-step-num">STEP 01 · 복약 & 증상</span>
+          <strong>시간대별 복약 체크</strong>와 필요시 복용 약의 호전도, 증상 강도(1~5단계)를 빠르게 기록합니다.
+        </div>
+        <div class="guide-step-item">
+          <span class="guide-step-num">STEP 02 · 달력 & 스마트 주기</span>
+          날짜를 선택해 <strong>생리 시작일·일정·메모</strong>를 기록하면 주기 간격 평균이 자동 계산됩니다.
+        </div>
+        <div class="guide-step-item">
+          <span class="guide-step-num">STEP 03 · 약국 안내 & AI 질문</span>
+          약국 판매 상비약 정보와 입력 위치 기준 가까운 약국을 조회하고, 증상을 입력해 <strong>상담용 AI 질문지</strong>를 출력합니다.
+        </div>
+      </div>
+      <div class="guide-footer" id="sampleFooterRow">
+        <span style="font-size: 12.5px; color: var(--ink-secondary);">현재 기능 확인을 위한 샘플 데이터가 포함되어 있습니다.</span>
+        <button type="button" class="btn btn-sage btn-sm" onclick="clearSampleData()">샘플 데이터 비우기</button>
+      </div>
+    </section>
+
+    <!-- ================= TAB 0: 메인 홈 (마스코트 & 말풍선 검색) ================= -->
+    <section id="view-home" class="tab-view active">
+      <div class="home-stage">
+        <!-- 1. 상단 영역: 말풍선 UI -->
+        <div class="speech-bubble-wrap">
+          <div class="speech-bubble" id="homeSpeechBubble" onclick="handleSpeechBubbleClick(event)">
+            <div id="homeSpeechContent"></div>
+          </div>
+          <!-- 말풍선 좌측 하단 꼬리 (마스코트 방향) -->
+          <svg class="speech-tail-svg" viewBox="0 0 56 36" fill="none" aria-hidden="true">
+            <path d="M16 0 C15 11, 10 21, 3 28 C14 27, 27 21, 38 7 L38 0 Z" fill="#FFFFFF"/>
+            <path d="M16 0 C15 11, 10 21, 3 28 C14 27, 27 21, 38 7" stroke="#362026" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 0 C15 11, 10 21, 3 28 C14 27, 27 21, 38 7" stroke="#FFD5DC" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19 0 C18 9, 13 18, 7 24 C16 23, 26 18, 35 6 L35 0 Z" fill="#FFFFFF"/>
+          </svg>
+        </div>
+
+        <!-- 2. 중앙 영역: 마스코트 캐릭터 상태 전환 -->
+        <div class="mascot-stage" id="homeMascotStage" aria-live="polite"></div>
+
+        <!-- 3. 하단 영역: 검색창 & 인기 검색어 칩 -->
+        <div class="home-search-box">
+          <form class="home-search-form" onsubmit="event.preventDefault(); runHomeSearch();">
+            <input
+              type="text"
+              class="home-search-input"
+              id="homeSearchInput"
+              placeholder="약 이름(예: 타이레놀, 판피린) 또는 증상(예: 두통, 속쓰림)을 입력하세요"
+              oninput="handleHomeInputChange()"
+              autocomplete="off"
+            />
+            <button type="button" class="home-clear-btn" id="homeClearBtn" onclick="resetHomeSearch()" aria-label="검색어 지우기">×</button>
+            <button type="submit" class="home-search-submit">검색</button>
+          </form>
+
+          <div class="home-popular-chips" id="homePopularChips"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 1: 오늘 체크 ================= -->
+    <section id="view-today" class="tab-view">
+      <div class="split-layout">
+        <!-- Main Column: Medications & PRN -->
+        <div class="col-stack">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <span class="panel-kicker">MEDICATION</span>
+                <h2 class="panel-title">오늘 복약 체크</h2>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openMedModal()">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                약 추가
+              </button>
+            </div>
+
+            <button type="button" class="btn btn-sage btn-full" id="globalCheckAllBtn" onclick="toggleAllTodayMeds()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              <span id="globalCheckAllText">오늘 약 모두 완료</span>
+            </button>
+
+            <div id="timeSlotList"></div>
+
+            <!-- PRN Section -->
+            <div class="prn-section">
+              <div class="sub-label">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                필요시 복용 (원탭 기록 및 호전도 추적)
+              </div>
+              <div class="chip-wrap" id="prnChipWrap"></div>
+              <div class="prn-log-list" id="prnTodayLogs"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side Column: Status Summary Banner & Symptom Logging -->
+        <div class="col-stack">
+          <div class="status-journal-panel">
+            <div class="status-top">
+              <div>
+                <div class="date-eyebrow num" id="todayDateDisplay">2026년 12월 17일 (목)</div>
+                <div class="cycle-headline num" id="cycleStatusHeadline">다음 생리 예정일까지 D-14</div>
+                <div class="cycle-meta-line num" id="cycleStatusMeta">적용 주기: 28일</div>
+              </div>
+              <button type="button" class="btn btn-rose btn-sm" id="todayPeriodBtn" onclick="toggleTodayPeriodStart()">
+                오늘 시작일로 기록
+              </button>
+            </div>
+            <div class="dday-strip" id="upcomingDdayStrip"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <span class="panel-kicker">SYMPTOM</span>
+                <h2 class="panel-title">컨디션 · 증상 기록</h2>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openCatModal()">+ 카테고리 추가</button>
+            </div>
+
+            <div class="sym-grid" id="symptomCategoryGrid"></div>
+
+            <div class="sym-drawer" id="symptomDrawer">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 13px; font-weight: 700; color: var(--color-main-text);" id="drawerSymTitle">증상 강도 선택</span>
+                <span style="font-size: 12px; color: var(--ink-secondary);" id="drawerLevelLabel">3단계 (보통)</span>
+              </div>
+              <div class="intensity-row" id="intensityBtns">
+                <button type="button" class="level-btn" data-lv="1" onclick="selectSymLevel(1)">1 약함</button>
+                <button type="button" class="level-btn" data-lv="2" onclick="selectSymLevel(2)">2 조금</button>
+                <button type="button" class="level-btn active" data-lv="3" onclick="selectSymLevel(3)">3 보통</button>
+                <button type="button" class="level-btn" data-lv="4" onclick="selectSymLevel(4)">4 심함</button>
+                <button type="button" class="level-btn" data-lv="5" onclick="selectSymLevel(5)">5 극심</button>
+              </div>
+              <input type="text" class="input-ctrl" id="symMemoInput" placeholder="상황 메모 (예: 오후 수업 중 지끈거림, 식후 속쓰림)" />
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn btn-outline btn-sm" style="flex: 1;" onclick="closeSymDrawer()">취소</button>
+                <button type="button" class="btn btn-primary btn-sm" style="flex: 2;" onclick="saveSymptomLog()">기록 저장</button>
+              </div>
+            </div>
+
+            <div class="sym-log-list" id="todaySymLogList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: 달력·일정 ================= -->
+    <section id="view-calendar" class="tab-view">
+      <div class="split-layout">
+        <div class="panel">
+          <div class="cal-header">
+            <button type="button" class="btn btn-outline btn-sm" onclick="changeMonth(-1)" aria-label="이전 달">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <h2 class="cal-month-title num" id="calMonthHeading">2026년 12월</h2>
+            <button type="button" class="btn btn-outline btn-sm" onclick="changeMonth(1)" aria-label="다음 달">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+
+          <div class="cal-legend">
+            <span class="legend-item"><span class="dot" style="background: var(--color-main);"></span>생리일</span>
+            <span class="legend-item"><span class="dot" style="border: 1.5px dashed var(--color-main);"></span>생리 예정</span>
+            <span class="legend-item"><span class="dot" style="background: var(--color-sub);"></span>복약</span>
+            <span class="legend-item"><span class="dot" style="background: var(--color-main-text);"></span>증상</span>
+            <span class="legend-item"><span class="dot" style="background: var(--ink-primary);"></span>일정·메모</span>
+          </div>
+
+          <div class="cal-weekdays">
+            <div style="color: var(--color-main-text);">일</div>
+            <div>월</div>
+            <div>화</div>
+            <div>수</div>
+            <div>목</div>
+            <div>금</div>
+            <div>토</div>
+          </div>
+
+          <div class="cal-grid" id="calendarGrid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title num" id="selectedDateHeading">12월 17일 (목)</h3>
+              <div class="panel-desc">선택한 날짜의 생리 시작일, 일정 및 메모를 관리합니다</div>
+            </div>
+            <button type="button" class="btn btn-rose btn-sm" id="calPeriodToggleBtn" onclick="toggleSelectedDatePeriodStart()">
+              이날 생리 시작일로 기록
+            </button>
+          </div>
+
+          <div>
+            <div class="seg-control">
+              <button type="button" class="seg-btn active" id="segEventBtn" onclick="setCalEntryMode('event')">일정</button>
+              <button type="button" class="seg-btn" id="segMemoBtn" onclick="setCalEntryMode('memo')">메모</button>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" class="input-ctrl" id="calEntryInput" placeholder="예: 중간고사 시작, 병원 예약" onkeydown="if(event.key==='Enter') addCalendarEntry()" />
+              <button type="button" class="btn btn-primary" onclick="addCalendarEntry()">추가</button>
+            </div>
+          </div>
+
+          <div class="day-entry-list" id="selectedDateEntries"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: 약국·약 안내 ================= -->
+    <section id="view-pharmacy" class="tab-view">
+      <div class="split-layout">
+        <!-- Left Column: OTC Medicine Guide -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="panel-kicker">OTC GUIDE</span>
+              <div>
+                <h2 class="panel-title">약국 판매 일반의약품 안내</h2>
+                <div class="panel-desc">처방전 없이 약국에서 구매 가능한 대표 일반의약품 성분과 주의사항입니다</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="otc-notice">
+            <svg class="ico ico-sm" style="margin-top: 2px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div>
+              <strong>약사 상담 안내:</strong> 동일 성분의 중복 복용을 피하기 위해 현재 복용 중인 약, 알레르기 이력, 연령을 약사에게 먼저 알린 뒤 구매하세요.
+            </div>
+          </div>
+
+          <input type="text" class="input-ctrl" id="otcSearchInput" placeholder="증상, 성분명, 제품명 검색 (예: 생리통, 이부프로펜, 구내염, 멀미)" oninput="renderOtcList()" />
+
+          <div class="filter-pills" id="otcCategoryPills"></div>
+
+          <div class="sym-sub-box">
+            <div class="sym-sub-header">
+              <span id="otcSymptomBoxLabel">세부 증상 선택 (19종)</span>
+              <button type="button" id="otcResetSymBtn" style="display: none; border: none; background: transparent; color: var(--color-sub-text); font-size: 11.5px; font-weight: 700; cursor: pointer;" onclick="selectOtcSymptom(null)">선택 해제</button>
+            </div>
+            <div class="sym-chip-list" id="otcSymptomPills"></div>
+            <div id="otcSymptomDetailBox" style="display: none;"></div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
+            <span style="font-size: 12px; font-weight: 700; color: var(--ink-secondary);" id="otcResultCountLabel">안내 약품 목록</span>
+          </div>
+
+          <div class="otc-list" id="otcGuideList"></div>
+
+          <div class="otc-dosage-disclaimer">
+            ※ 안내된 복용 횟수와 시간 간격은 성인 기준 일반적 용법이며, 제품별 함량·제형 및 연령에 따라 다를 수 있으므로 사용 전 반드시 제품 설명서 또는 약사의 복약지도를 확인하세요.
+          </div>
+        </div>
+
+        <!-- Right Column: Naver Map Direct Pharmacy Search -->
+        <div class="col-stack">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <span class="panel-kicker">NAVER MAP</span>
+                <div>
+                  <h2 class="panel-title">주변 약국 검색 · 네이버 지도 연결</h2>
+                  <div class="panel-desc">지역명을 입력하면 네이버 지도에서 실제 영업 중인 약국 위치와 길찾기를 바로 확인할 수 있습니다.</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="baseLocationInput">지역명 입력 (시·구·동 또는 역 이름)</label>
+              <div style="display: flex; gap: 8px;">
+                <input
+                  type="text"
+                  class="input-ctrl"
+                  id="baseLocationInput"
+                  placeholder="예: 양덕동, 역삼동, 강남역, 홍대입구"
+                  oninput="updateNaverShortcutLinks()"
+                  onkeydown="if(event.key==='Enter') searchNaverPharmacy()"
+                />
+                <button type="button" class="btn btn-primary" onclick="searchNaverPharmacy()">약국 검색</button>
+              </div>
+            </div>
+
+            <!-- One-Click Situational Naver Map Shortcuts -->
+            <div style="margin-top: 14px;">
+              <div class="sub-label" style="margin-bottom: 8px;">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                상황별 네이버 지도 바로가기
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 7px;">
+                <a
+                  id="shortcutNearbyLink"
+                  class="btn btn-sage btn-full"
+                  style="justify-content: space-between;"
+                  href="https://map.naver.com/p/search/%EB%82%B4%20%EC%A3%BC%EB%B3%80%20%EC%95%BD%EA%B5%AD"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span style="display: inline-flex; align-items: center; gap: 6px;">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    내 주변 약국 바로 찾기
+                  </span>
+                  <span id="shortcutNearbyHint" style="font-size: 11.5px; opacity: 0.85;">내 주변 약국 ↗</span>
+                </a>
+
+                <a
+                  id="shortcutNightLink"
+                  class="btn btn-outline btn-full"
+                  style="justify-content: space-between;"
+                  href="https://map.naver.com/p/search/%EC%95%BC%EA%B0%84%20%EC%95%BD%EA%B5%AD"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span style="display: inline-flex; align-items: center; gap: 6px;">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    야간·심야 약국 찾기
+                  </span>
+                  <span id="shortcutNightHint" style="font-size: 11.5px; color: var(--ink-muted);">야간 약국 ↗</span>
+                </a>
+
+                <a
+                  id="shortcutHolidayLink"
+                  class="btn btn-outline btn-full"
+                  style="justify-content: space-between;"
+                  href="https://map.naver.com/p/search/%EC%9D%BC%EC%9A%94%EC%9D%BC%20%EC%95%BD%EA%B5%AD"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span style="display: inline-flex; align-items: center; gap: 6px;">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    휴일·일요일 약국 찾기
+                  </span>
+                  <span id="shortcutHolidayHint" style="font-size: 11.5px; color: var(--ink-muted);">일요일 약국 ↗</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Recent Searched Regions -->
+            <div id="recentPharmacyWrap" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-hairline); display: none;">
+              <div class="sub-label" style="margin-bottom: 8px;">최근 검색한 지역</div>
+              <div class="chip-wrap" id="recentPharmacyChips"></div>
+            </div>
+
+            <!-- Direct Result Card & Guidance -->
+            <div id="naverResultGuideBox" style="margin-top: 14px; padding: 13px; border-radius: var(--radius-control); background-color: var(--bg-inset); border: 1px solid var(--border-hairline); font-size: 12.5px; color: var(--ink-secondary); line-height: 1.55;">
+              지역명을 입력하면 네이버 지도에서 실제 영업 중인 약국 위치와 길찾기를 바로 확인할 수 있습니다.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: AI 프롬프트 ================= -->
+    <section id="view-ai" class="tab-view">
+      <div class="split-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="panel-kicker">PROMPT BUILDER</span>
+              <div>
+                <h2 class="panel-title">증상 입력 및 질문 조건 설정</h2>
+                <div class="panel-desc">증상을 선택·입력한 뒤 출력 버튼을 누르면 맞춤형 질문지가 생성됩니다</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadTodaySymptomsToAi()">오늘 기록 불러오기</button>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div>
+              <label class="field-label">1. 현재 불편한 증상 선택 (복수 선택 가능)</label>
+              <div class="sym-grid" id="aiSymGrid"></div>
+            </div>
+
+            <div>
+              <label class="field-label">2. 전반적인 증상 강도</label>
+              <div class="sev-grid" id="aiSevBtns">
+                <button type="button" class="sev-btn" data-sev="약함" onclick="setAiSeverity('약함')">약함</button>
+                <button type="button" class="sev-btn active" data-sev="보통" onclick="setAiSeverity('보통')">보통</button>
+                <button type="button" class="sev-btn" data-sev="심함" onclick="setAiSeverity('심함')">심함</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="aiDetailInput">3. 구체적인 증상 및 경과 설명</label>
+              <textarea class="textarea-ctrl" id="aiDetailInput" placeholder="예: 어제 저녁부터 관자놀이 쪽이 지끈거리고 속이 약간 메스껍습니다. 현재 복용 중인 약과 함께 먹어도 되는 성분이 궁금합니다."></textarea>
+            </div>
+
+            <div>
+              <label class="field-label">4. 질문 목적 선택</label>
+              <div class="purpose-grid" id="aiPurposeList">
+                <button type="button" class="purpose-btn active" data-purpose="interaction" onclick="setAiPurpose('interaction')">
+                  <span>성분·중복복용 주의사항 물어보기</span>
+                  <span style="font-size: 11px; color: var(--ink-muted);">약국 상담용</span>
+                </button>
+                <button type="button" class="purpose-btn" data-purpose="clinic" onclick="setAiPurpose('clinic')">
+                  <span>병원 진료 전 질문 정리</span>
+                  <span style="font-size: 11px; color: var(--ink-muted);">진료 준비용</span>
+                </button>
+                <button type="button" class="purpose-btn" data-purpose="lifestyle" onclick="setAiPurpose('lifestyle')">
+                  <span>생활 관리법·주의사항</span>
+                  <span style="font-size: 11px; color: var(--ink-muted);">일상 관리용</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="chk-box-group">
+              <label class="chk-label">
+                <input type="checkbox" id="chkIncludeMeds" checked />
+                <span>현재 등록된 복용 약 목록 자동 포함</span>
+              </label>
+              <label class="chk-label">
+                <input type="checkbox" id="chkIncludeCycle" checked />
+                <span>현재 생리주기 상태 및 예정일 정보 자동 포함</span>
+              </label>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-full" onclick="generateAiPrompt()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              프롬프트 출력하기
+            </button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">출력된 AI 질문 프롬프트</h2>
+              <div class="panel-desc">복사 후 AI 대화창에 붙여넣어 질문하세요</div>
+            </div>
+          </div>
+
+          <div id="aiPlaceholderBox" style="border: 1px dashed var(--border-strong); border-radius: var(--radius-control); padding: 40px 18px; text-align: center; color: var(--ink-secondary); font-size: 13px; background-color: var(--bg-page);">
+            좌측에서 증상을 선택하거나 내용을 입력한 뒤<br />
+            <strong>[프롬프트 출력하기]</strong> 버튼을 누르면 이곳에 질문지가 생성됩니다.
+          </div>
+
+          <div id="aiResultContainer" style="display: none;">
+            <textarea class="prompt-output-area" id="aiOutputTextarea"></textarea>
+            <button type="button" class="btn btn-sage btn-full" style="margin-top: 10px;" onclick="copyAiPrompt()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              프롬프트 복사하기
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5: 분석·설정 ================= -->
+    <section id="view-settings" class="tab-view">
+      <div class="split-layout">
+        <div class="col-stack">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">최근 7일 복약 · 증상 요약</h2>
+                <div class="panel-desc">지난 7일간의 정기 복약 달성률과 증상 발생 빈도입니다</div>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 18px;">
+              <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
+                <span>7일 정기 복약 달성률</span>
+                <span class="num" style="color: var(--color-main-text);" id="weeklyAdherenceLabel">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="weeklyAdherenceFill" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="sub-label">최근 14일 증상 빈도 및 평균 강도</div>
+            <div id="symptomBreakdownList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">가변형 스마트 생리주기 계산기</h2>
+                <div class="panel-desc">시작일이 2회 이상 기록되면 실제 주기 간격 평균으로 자동 보정됩니다</div>
+              </div>
+            </div>
+
+            <div class="stat-callout">
+              <div style="font-size: 12px; color: var(--ink-secondary);">현재 예측에 적용되는 주기</div>
+              <div class="stat-big num" id="activeCycleVal">28일 주기</div>
+              <div style="font-size: 12.5px; color: var(--ink-secondary);" id="cycleCalcNote">기본 설정 주기 사용 중</div>
+              <div class="chip-wrap" style="margin-top: 10px;" id="cycleIntervalTags"></div>
+            </div>
+
+            <div style="display: flex; gap: 10px; align-items: flex-end;">
+              <div style="flex: 1;">
+                <label class="field-label" for="baseCycleInput">초기 기본 주기 (일)</label>
+                <input type="number" class="input-ctrl num" id="baseCycleInput" min="15" max="60" value="28" />
+              </div>
+              <div style="flex: 1;">
+                <label class="field-label" for="periodDurInput">평균 생리 기간 (일)</label>
+                <input type="number" class="input-ctrl num" id="periodDurInput" min="2" max="12" value="5" />
+              </div>
+              <button type="button" class="btn btn-primary" onclick="saveCycleConfig()">저장</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-stack">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">병원 · 약국 상담용 요약</h2>
+                <div class="panel-desc">진료실이나 약국에서 바로 보여줄 수 있는 핵심 기록 요약입니다</div>
+              </div>
+            </div>
+            <div class="clinic-summary-box" id="clinicSummaryBox"></div>
+            <button type="button" class="btn btn-primary btn-full" onclick="copyClinicSummary()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              상담 요약 복사하기
+            </button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">기록 백업 및 데이터 관리</h2>
+                <div class="panel-desc">모든 기록은 브라우저(localStorage)에 저장됩니다</div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <button type="button" class="btn btn-outline btn-full" onclick="clearSampleData()">
+                샘플 데이터 비우기
+              </button>
+              <div class="form-two-col">
+                <button type="button" class="btn btn-sage" onclick="downloadJsonBackup()">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  JSON 백업 저장
+                </button>
+                <label class="btn btn-outline" style="cursor: pointer;">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  JSON 백업 불러오기
+                  <input type="file" accept=".json" style="display: none;" onchange="restoreJsonBackup(event)" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="하단 내비게이션">
+    <button type="button" class="m-nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>홈</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-tab="today" onclick="switchTab('today')">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>오늘 체크</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>달력·일정</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-tab="pharmacy" onclick="switchTab('pharmacy')">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>약국·약 안내</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-tab="ai" onclick="switchTab('ai')">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>AI 프롬프트</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>분석·설정</span>
+    </button>
+  </nav>
+
+  <!-- Add Medication Modal -->
+  <div class="modal-backdrop" id="medModal" onclick="closeModalOnBg(event, 'medModal')">
+    <div class="modal-card">
+      <div class="panel-header" style="margin-bottom: 0; padding-bottom: 10px;">
+        <h3 class="panel-title">새 약 추가하기</h3>
+        <button type="button" class="icon-btn-del" onclick="closeModal('medModal')" aria-label="닫기">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div>
+        <label class="field-label" for="medNameInput">약 이름</label>
+        <input type="text" class="input-ctrl" id="medNameInput" placeholder="예: 종합비타민, 피부과 처방약, 이부프로펜" />
+      </div>
+      <div>
+        <label class="field-label" for="medTypeSelect">복용 구분</label>
+        <select class="select-ctrl" id="medTypeSelect" onchange="toggleMedDurationVisibility()">
+          <option value="daily">매일 복용하는 정기 약</option>
+          <option value="prn">필요시 복용 약 (진통제·소화제 등)</option>
+        </select>
+      </div>
+      <div id="dailyMedFields" class="form-two-col">
+        <div>
+          <label class="field-label" for="medSlotSelect">복용 시간대</label>
+          <select class="select-ctrl" id="medSlotSelect">
+            <option value="아침/등교 전">아침/등교 전</option>
+            <option value="점심 후">점심 후</option>
+            <option value="저녁/하교 후" selected>저녁/하교 후</option>
+            <option value="자기 전">자기 전</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="medDurationSelect">복용 기간</label>
+          <select class="select-ctrl" id="medDurationSelect">
+            <option value="0">계속</option>
+            <option value="3">3일</option>
+            <option value="5">5일</option>
+            <option value="7">7일</option>
+            <option value="14">14일</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-full" onclick="addMedication()">등록하기</button>
+    </div>
+  </div>
+
+  <!-- Add Symptom Category Modal -->
+  <div class="modal-backdrop" id="catModal" onclick="closeModalOnBg(event, 'catModal')">
+    <div class="modal-card">
+      <div class="panel-header" style="margin-bottom: 0; padding-bottom: 10px;">
+        <h3 class="panel-title">증상 카테고리 추가</h3>
+        <button type="button" class="icon-btn-del" onclick="closeModal('catModal')" aria-label="닫기">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="form-two-col" style="grid-template-columns: 110px 1fr;">
+        <div>
+          <label class="field-label" for="catIconSelect">아이콘</label>
+          <select class="select-ctrl" id="catIconSelect">
+            <option value="pulse">맥박·통증</option>
+            <option value="thermo">체온·발열</option>
+            <option value="drop">순환·붓기</option>
+            <option value="eye">눈 피로</option>
+            <option value="wind">호흡·알레르기</option>
+            <option value="moon">수면·컨디션</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="catNameInput">증상 이름</label>
+          <input type="text" class="input-ctrl" id="catNameInput" placeholder="예: 눈 피로, 어지러움, 근육통" />
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-full" onclick="addSymptomCategory()">카테고리 추가</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBanner"></div>
+
+  <script>
+    const STORAGE_KEY = 'haru_routine_v4';
+    const TIME_SLOTS = ['아침/등교 전', '점심 후', '저녁/하교 후', '자기 전'];
+    const OTC_CATEGORIES = ['전체', '통증·발열', '소화기', '호흡기·알레르기', '피부·입안 국소'];
+    const OTC_SYMPTOMS = [
+      // 통증 및 발열 증상
+      { id: 'sym_headache', group: '통증·발열', name: '두통', desc: '긴장성 두통, 가벼운 편두통 등 머리가 지끈거리거나 조이는 통증' },
+      { id: 'sym_fever', group: '통증·발열', name: '발열 및 오한', desc: '감기나 가벼운 감염 등으로 체온이 오르고 으슬으슬 떨리는 증상' },
+      { id: 'sym_sore_throat', group: '통증·발열', name: '인후통', desc: '목이 붓고 따갑거나 침을 삼킬 때 아픈 증상' },
+      { id: 'sym_toothache', group: '통증·발열', name: '치통', desc: '충치나 잇몸 자극으로 이가 욱신거리는 통증' },
+      { id: 'sym_muscle', group: '통증·발열', name: '근육통 및 관절통', desc: '무리한 활동 후 근육이 뭉치거나 담이 결리고 쑤시는 통증' },
+      { id: 'sym_period_pain', group: '통증·발열', name: '생리통', desc: '월경 전후로 아랫배나 허리가 뻐근하고 쥐어짜듯 아픈 통증' },
+      { id: 'sym_sprain', group: '통증·발열', name: '가벼운 염좌·타박상 통증', desc: '살짝 삐거나 부딪혀 붓고 아픈 국소 통증' },
+      // 소화기 증상
+      { id: 'sym_heartburn', group: '소화기', name: '속쓰림 및 위산 역류감', desc: '명치 부위가 타는 듯이 쓰리거나 신물이 올라오는 느낌' },
+      { id: 'sym_indigestion', group: '소화기', name: '소화불량', desc: '음식을 먹은 뒤 명치가 답답하고 더부룩하며 가스가 찬 느낌' },
+      { id: 'sym_stomach_pain', group: '소화기', name: '경미한 복통', desc: '일시적인 위장 경련이나 배에 가스가 차서 배가 아픈 증상' },
+      { id: 'sym_diarrhea', group: '소화기', name: '설사', desc: '묽은 변을 자주 보며 배가 불편한 증상' },
+      { id: 'sym_constipation', group: '소화기', name: '변비', desc: '배변 횟수가 줄고 변이 딱딱해 배가 묵직한 증상' },
+      { id: 'sym_nausea', group: '소화기', name: '메스꺼움 및 멀미', desc: '속이 울렁거리거나 차·배 등을 탈 때 어지럽고 토할 것 같은 느낌' },
+      // 호흡기 및 알레르기 증상
+      { id: 'sym_runny_nose', group: '호흡기·알레르기', name: '콧물 및 코막힘', desc: '맑은 콧물이 흐르거나 코 점막이 부어 숨쉬기 답답한 증상' },
+      { id: 'sym_sneezing', group: '호흡기·알레르기', name: '재채기', desc: '코안이 간지럽고 재채기가 반복되는 증상' },
+      { id: 'sym_cough', group: '호흡기·알레르기', name: '기침 및 가래', desc: '목이 간질거리며 기침이 나거나 가래가 끓는 증상' },
+      { id: 'sym_allergy', group: '호흡기·알레르기', name: '알레르기 증상', desc: '꽃가루·먼지·음식 등으로 인한 피부 두드러기, 가려움증, 눈 가려움 및 충혈' },
+      // 피부 및 입안 국소 증상
+      { id: 'sym_skin_itch', group: '피부·입안 국소', name: '피부 가려움 및 벌레 물림', desc: '가벼운 피부염이나 모기 등에 물려 붓고 가려운 증상' },
+      { id: 'sym_stomatitis', group: '피부·입안 국소', name: '구내염 통증', desc: '입안 점막이나 혀가 헐어 음식이 닿을 때 쓰리고 아픈 증상' }
+    ];
+    const DEFAULT_CATEGORIES = [
+      { id: 'cat_headache', name: '두통', icon: 'pulse' },
+      { id: 'cat_period', name: '생리통', icon: 'drop' },
+      { id: 'cat_stomach', name: '복통·소화', icon: 'thermo' },
+      { id: 'cat_fatigue', name: '피로감', icon: 'moon' },
+      { id: 'cat_skin', name: '피부 트러블', icon: 'eye' },
+      { id: 'cat_cold', name: '감기 기운', icon: 'wind' }
+    ];
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    const OTC_MEDICATIONS = [
+      {
+        id: 'otc_1',
+        category: '통증·발열',
+        symptoms: ['두통', '발열 및 오한', '치통', '인후통', '생리통'],
+        title: '아세트아미노펜 단일제 (해열진통제)',
+        ingredient: '아세트아미노펜 (Acetaminophen)',
+        examples: '타이레놀정, 타세놀, 써스펜이알서방정',
+        dosage: '일반정 1일 3~4회 (4~6시간 간격) / 서방정 1일 최대 3회 (8시간 간격)',
+        uses: '긴장성 두통, 발열 및 오한, 치통, 인후통 등 위장 부담이 적은 기본 해열·진통',
+        caution: '간에서 대사되므로 하루 최대 용량(4,000mg) 초과 금지, 종합감기약과 중복 복용 주의'
+      },
+      {
+        id: 'otc_2',
+        category: '통증·발열',
+        symptoms: ['두통', '생리통', '치통', '근육통 및 관절통', '발열 및 오한', '인후통'],
+        title: '이부프로펜 / 덱시부프로펜 (소염진통제)',
+        ingredient: '이부프로펜, 덱시부프로펜 (NSAIDs)',
+        examples: '애드빌, 부루펜, 이지엔6애니, 덱스피드',
+        dosage: '1일 3~4회 (최소 4~6시간 간격, 식후 복용 권장)',
+        uses: '생리통, 편두통·두통, 치통, 근육통·관절통, 목 부기와 발열을 동반한 염증 완화',
+        caution: '공복 복용 시 속쓰림을 유발할 수 있으므로 식후 복용 권장, 다른 소염진통제와 동시 복용 금지'
+      },
+      {
+        id: 'otc_3',
+        category: '통증·발열',
+        symptoms: ['생리통', '두통', '근육통 및 관절통', '치통'],
+        title: '나프록센 소염진통제',
+        ingredient: '나프록센 (Naproxen)',
+        examples: '탁센, 아나프록스, 낙센에프',
+        dosage: '1일 2~3회 (8~12시간 간격)',
+        uses: '약효 지속 시간이 긴(8~12시간) 생리통, 심한 두통, 근육통 및 관절통, 치통 완화',
+        caution: '위장 장애 예방을 위해 충분한 물과 함께 식후 복용 권장'
+      },
+      {
+        id: 'otc_4',
+        category: '통증·발열',
+        symptoms: ['생리통'],
+        title: '진경제·이뇨 성분 복합 생리통약',
+        ingredient: '이부프로펜/아세트아미노펜 + 파마브롬(붓기 완화) 또는 부틸스코폴라민(경련 완화)',
+        examples: '이지엔6이브, 우먼스타이레놀, 부스코판플러스',
+        dosage: '1일 3회 (최대 3~4회, 4~6시간 이상 간격)',
+        uses: '월경 전후 아랫배 쥐어짜는 경련성 생리통과 몸 붓기·허리 뻐근함 완화',
+        caution: '카페인 함유 제품의 경우 커피·에너지음료와 함께 섭취 시 두근거림 주의'
+      },
+      {
+        id: 'otc_5',
+        category: '통증·발열',
+        symptoms: ['인후통'],
+        title: '인후염 트로키 · 스프레이 (소염·살균 국소제)',
+        ingredient: '플루르비프로펜, 벤지다민, 포비돈요오드, 세틸피리디늄',
+        examples: '스트렙실, 탄툼베르데 네뷸라이저, 베타딘 인후스프레이',
+        dosage: '트로키 1일 최대 5개 (3~6시간 간격) / 스프레이 1일 3~6회 (2~4시간 간격)',
+        uses: '침 삼킬 때 목이 붓고 따가운 인후통 국소 진정 및 염증 완화',
+        caution: '소염진통 성분 트로키(스트렙실 등)는 먹는 소염진통제와 중복 복용하지 않도록 주의'
+      },
+      {
+        id: 'otc_6',
+        category: '통증·발열',
+        symptoms: ['근육통 및 관절통'],
+        title: '경구용 근이완 · 진통 복합제',
+        ingredient: '클로르족사존, 메토카르바몰 + 아세트아미노펜',
+        examples: '아나렉신, 담앤락, 리렉스펜',
+        dosage: '1일 3~4회 (4~6시간 간격)',
+        uses: '무리한 활동 후 근육이 뭉치거나 담이 결리고 쑤시는 급성 근육통 완화',
+        caution: '졸음이나 어지러움이 나타날 수 있으며, 아세트아미노펜 중복 복용에 주의'
+      },
+      {
+        id: 'otc_7',
+        category: '통증·발열',
+        symptoms: ['가벼운 염좌·타박상 통증', '근육통 및 관절통'],
+        title: '외용 소염진통 파스 · 겔 · 스프레이',
+        ingredient: '케토프로펜, 플루르비프로펜, 디클로페낙, 피록시캄, L-멘톨',
+        examples: '케토톱, 제놀, 트라스트, 신신파스 아렉스, 멘소래담 로션',
+        dosage: '파스 1일 1~2회 (12~24시간 간격 부착) / 겔·로션·스프레이 1일 3~4회 (4~6시간 간격 도포)',
+        uses: '살짝 삐거나 부딪혀 붓고 아픈 가벼운 염좌·타박상, 국소 근육통 및 관절통 완화',
+        caution: '상처가 있거나 습진·피부염 부위에는 부착 금지, 케토프로펜 성분은 햇빛(자외선) 노출 시 광과민 반응 주의'
+      },
+      {
+        id: 'otc_8',
+        category: '소화기',
+        symptoms: ['속쓰림 및 위산 역류감'],
+        title: '제산제 · 위산분비억제제 (H2 길항제)',
+        ingredient: '알긴산나트륨, 수산화마그네슘, 탄산칼슘, 파모티딘',
+        examples: '개비스콘, 겔포스엠, 알마겔, 파모티딘정',
+        dosage: '제산제(겔포스·알마겔·개비스콘) 1일 3~4회 (식후 1~2시간 및 취침 전, 최소 4시간 간격) / 파모티딘정 1일 1~2회 (12~24시간 간격)',
+        uses: '명치가 타는 듯한 속쓰림, 신물 올라옴(위산 역류감), 위산 과다 완화',
+        caution: '제산제는 다른 약물의 흡수를 방해할 수 있으므로 다른 약과 2시간 이상 간격을 두고 복용'
+      },
+      {
+        id: 'otc_9',
+        category: '소화기',
+        symptoms: ['소화불량'],
+        title: '소화효소제 · 위장운동조절제',
+        ingredient: '판크레아틴, 디아스타제, 우르소데옥시콜산(UDCA), 트리메부틴',
+        examples: '훼스탈플러스, 베아제, 포리부틴정',
+        dosage: '1일 3회 (매 식사 전·후, 약 4~6시간 간격)',
+        uses: '식후 명치 답답함, 더부룩함, 가스 참 등 소화불량 증상 완화',
+        caution: '고열이나 심한 우측 하복부 통증이 동반될 경우 단순 소화불량이 아닐 수 있으므로 진료 필요'
+      },
+      {
+        id: 'otc_10',
+        category: '소화기',
+        symptoms: ['경미한 복통', '소화불량'],
+        title: '위장관 진경제 · 가스제거제',
+        ingredient: '부틸스코폴라민브롬화물, 디시클로민, 시메티콘',
+        examples: '부스코판당의정, 싸이베린, 가스모틴/파세몰',
+        dosage: '1일 3회 (4~6시간 이상 간격)',
+        uses: '일시적인 위장 경련으로 인한 경미한 복통 및 배에 찬 가스 배출 완화',
+        caution: '진경제 복용 후 입마름·시야 흐림이 일시적으로 나타날 수 있으며, 반복되는 심한 복통은 진료 권장'
+      },
+      {
+        id: 'otc_11',
+        category: '소화기',
+        symptoms: ['설사'],
+        title: '흡착성 지사제 · 장운동억제제 · 정장제',
+        ingredient: '디옥타헤드랄스멕타이트, 로페라미드, 비피더스·사카로미세스 유산균',
+        examples: '스멕타현탁액, 포타겔, 로페민, 비오플',
+        dosage: '흡착성 지사제·정장제 1일 2~3회 (6~8시간 간격) / 로페라미드 묽은 변 시마다 1일 최대 4회 (최소 4시간 이상 간격)',
+        uses: '묽은 변을 자주 보는 급성 설사, 물갈이, 스트레스성 장 불편 완화 및 수분 손실 보조',
+        caution: '흡착성 지사제는 다른 약과 1~2시간 간격 복용, 고열·혈변 동반 설사 시 지사제 임의 복용 금지 및 병원 방문'
+      },
+      {
+        id: 'otc_12',
+        category: '소화기',
+        symptoms: ['변비'],
+        title: '삼투성 · 팽창성 · 자극성 변비약 (완하제)',
+        ingredient: '수산화마그네슘, 차전자피(실리움), 비사코딜, 도큐세이트',
+        examples: '마그밀정, 아락실과립, 둘코락스에스, 메이킨큐',
+        dosage: '자극성(둘코락스·메이킨큐) 1일 1회 취침 전 (24시간 간격) / 삼투성·팽창성(마그밀·아락실) 1일 1~3회 (8~24시간 간격)',
+        uses: '배변 횟수 감소 및 딱딱한 변으로 배가 묵직한 변비 증상 완화',
+        caution: '팽창성(차전자피) 완하제는 반드시 충분한 물(1~2컵)과 함께 복용해야 장 폐색을 예방할 수 있음'
+      },
+      {
+        id: 'otc_13',
+        category: '소화기',
+        symptoms: ['메스꺼움 및 멀미'],
+        title: '멀미약 · 진토제 (항히스타민·비타민B6 복합)',
+        ingredient: '디멘히드리네이트, 메클리진, 염산피리독신(비타민B6), 스코폴라민',
+        examples: '보나링에이정, 이지롱내복액, 소보민시럽, 키미테패치',
+        dosage: '내복약 승차 30분~1시간 전 1회, 추가 시 4시간 이상 간격 (1일 최대 2~3회) / 패치제 승차 4시간 전 부착 (1매당 72시간 간격)',
+        uses: '속 울렁거림, 차·배 탑승 시 어지럼증 및 구토감 예방·완화',
+        caution: '승차 30분~1시간 전 복용 권장, 졸음·입마름 유발 가능하므로 감기약·항히스타민제와 중복 복용 금지'
+      },
+      {
+        id: 'otc_14',
+        category: '호흡기·알레르기',
+        symptoms: ['콧물 및 코막힘', '재채기', '기침 및 가래', '발열 및 오한'],
+        title: '종합감기약 · 코감기 복합제',
+        ingredient: '아세트아미노펜 + 클로르페니라민 + 슈도에페드린 + 덱스트로메토르판',
+        examples: '판피린, 판콜에스, 모드콜, 콜대원 콜드·노즈',
+        dosage: '1일 3회 (식후 30분, 약 4~6시간 간격)',
+        uses: '맑은 콧물, 코막힘, 재채기, 기침·가래, 오한 등 복합 감기 증상 완화',
+        caution: '항히스타민 성분으로 졸음이 올 수 있으며, 별도 해열진통제 추가 복용 시 아세트아미노펜 중복 확인 필수'
+      },
+      {
+        id: 'otc_15',
+        category: '호흡기·알레르기',
+        symptoms: ['콧물 및 코막힘'],
+        title: '국소 비충혈제거 나잘 스프레이 · 생리식염수 분무제',
+        ingredient: '옥시메타졸린, 자일로메타졸린, 멸균 등장해수',
+        examples: '오트리빈, 화이투벤 나잘스프레이, 피지오머',
+        dosage: '혈관수축제(오트리빈·화이투벤) 1일 1~3회 (8~10시간 간격, 1일 3회 초과 금지) / 생리식염수(피지오머) 1일 2~6회 수시 분무',
+        uses: '코 점막 부종으로 숨쉬기 답답한 심한 코막힘 빠른 완화 및 비강 세척',
+        caution: '혈관수축제 스프레이(옥시메타졸린 등)는 반동성 코막힘 예방을 위해 연속 5~7일 이상 사용 금지'
+      },
+      {
+        id: 'otc_16',
+        category: '호흡기·알레르기',
+        symptoms: ['기침 및 가래'],
+        title: '진해거담제 (기침 억제 · 가래 용해)',
+        ingredient: '덱스트로메토르판, 티페피딘, 암브록솔, 아세틸시스테인, 구아이페네신',
+        examples: '뮤코펙트, 코푸시럽에스, 용각산쿨, 뮤테란',
+        dosage: '일반 시럽·정제(뮤코펙트·코푸시럽·뮤테란) 1일 3회 (4~6시간 간격) / 용각산쿨 1일 3~6회 (2시간 이상 간격)',
+        uses: '목이 간질거리며 나는 마른기침 억제 및 끈적한 가래 배출 촉진',
+        caution: '거담제 복용 시 따뜻한 물을 충분히 마시면 가래 배출 효과가 높아짐'
+      },
+      {
+        id: 'otc_17',
+        category: '호흡기·알레르기',
+        symptoms: ['알레르기 증상', '재채기', '콧물 및 코막힘'],
+        title: '2세대 항히스타민제 (알레르기 비염·두드러기·가려움)',
+        ingredient: '세티리진, 레보세티리진, 로라타딘, 펙소페나딘',
+        examples: '지르텍, 씨잘, 클라리틴, 알레그라정',
+        dosage: '1일 1회 (24시간 간격, 취침 전 또는 매일 일정 시간 복용)',
+        uses: '꽃가루·먼지·음식 등으로 인한 재채기, 맑은 콧물, 피부 두드러기 및 전신 가려움 완화',
+        caution: '1세대 대비 졸음이 적으나 개인차에 따라 나른함이 나타날 수 있음'
+      },
+      {
+        id: 'otc_18',
+        category: '호흡기·알레르기',
+        symptoms: ['알레르기 증상'],
+        title: '알레르기성 결막염 점안액',
+        ingredient: '케토티펜, 올로파타딘, 크로모글리크산나트륨',
+        examples: '자디텐 점안액, 알레그린 점안액',
+        dosage: '케토티펜·올로파타딘(자디텐 등) 1일 2회 (약 12시간 간격) / 크로모글리크산(알레그린 등) 1일 4회 (약 4~6시간 간격)',
+        uses: '꽃가루·미세먼지로 인한 눈 가려움, 충혈, 눈물 흘림 완화',
+        caution: '콘택트렌즈 착용자는 렌즈를 제거한 후 점안하고 15분 뒤 재착용 권장'
+      },
+      {
+        id: 'otc_19',
+        category: '피부·입안 국소',
+        symptoms: ['피부 가려움 및 벌레 물림'],
+        title: '벌레물림 진정제 · 저함량 외용 스테로이드 크림',
+        ingredient: '디펜히드라민, 디부카인, L-멘톨, 히드로코르티손(0.5~1%), 프레드니솔론발레로아세테이트',
+        examples: '버물리, 물린디, 리도맥스크림, 쎄레스톤지',
+        dosage: '일반 진정제(버물리·물린디) 1일 2~4회 (4~6시간 간격) / 외용 스테로이드 크림(리도맥스·쎄레스톤지) 1일 1~2회 (8~12시간 간격)',
+        uses: '모기·벌레 물려 붓고 가려운 증상 및 가벼운 접촉성 피부염·가려움 완화',
+        caution: '눈 주위·점막·진물이 나는 감염 부위에는 사용 금지, 외용 스테로이드는 1~2주 이내 단기 국소 사용 권장'
+      },
+      {
+        id: 'otc_20',
+        category: '피부·입안 국소',
+        symptoms: ['구내염 통증'],
+        title: '구내염 스테로이드 연고 · 국소 소독·보호 외용제',
+        ingredient: '트리암시놀론아세토니드, 폴리크레줄렌, 포비돈요오드·벤지다민 가글',
+        examples: '오라메디연고, 페리덱스연고, 알보칠콘센트레이트액, 아프니벤큐액',
+        dosage: '스테로이드 연고(오라메디·페리덱스) 1일 2~3회 (식후·취침 전, 4~6시간 간격) / 가글액(아프니벤큐) 1일 2~3회 (6~8시간 간격) / 알보칠 1일 1~2회 국소 도포',
+        uses: '입안 점막이나 혀가 헐어 음식이 닿을 때 쓰리고 아픈 구내염 통증 보호·완화',
+        caution: '연고는 환부 침을 닦아낸 뒤 얇게 도포하고 30분간 음식물 섭취 자제, 2주 이상 호전 없으면 치과·이비인후과 진료 필요'
+      }
+    ];
+
+    const POPULAR_HOME_SEARCHES = ['타이레놀', '두통', '생리통', '소화불량', '콧물', '구내염', '판피린'];
+
+    const SYMPTOM_KEYWORD_MAP = [
+      { symName: '두통', keywords: ['두통', '머리아픔', '머리가아픔', '머리통증', '편두통', '지끈'] },
+      { symName: '발열 및 오한', keywords: ['발열', '오한', '열', '열남', '으슬으슬', '몸살'] },
+      { symName: '인후통', keywords: ['인후통', '목아픔', '목이아픔', '목따가움', '목부음', '편도'] },
+      { symName: '치통', keywords: ['치통', '이아픔', '이가아픔', '잇몸', '충치'] },
+      { symName: '근육통 및 관절통', keywords: ['근육통', '관절통', '담', '담결림', '어깨결림', '허리쑤심'] },
+      { symName: '생리통', keywords: ['생리통', '월경통', '그날통증', '아랫배통증'] },
+      { symName: '가벼운 염좌·타박상 통증', keywords: ['염좌', '타박상', '삐었을', '삠', '부딪힘', '멍'] },
+      { symName: '속쓰림 및 위산 역류감', keywords: ['속쓰림', '위산', '역류', '신물', '명치쓰림'] },
+      { symName: '소화불량', keywords: ['소화불량', '체함', '체했', '더부룩', '가스', '체기'] },
+      { symName: '경미한 복통', keywords: ['복통', '배아픔', '배가아픔', '위경련', '배탈'] },
+      { symName: '설사', keywords: ['설사', '묽은변', '물설사', '장염'] },
+      { symName: '변비', keywords: ['변비', '배변', '딱딱한변'] },
+      { symName: '메스꺼움 및 멀미', keywords: ['메스꺼움', '멀미', '울렁', '울렁거림', '구토', '토할'] },
+      { symName: '콧물 및 코막힘', keywords: ['콧물', '코막힘', '코가막힘', '비충혈', '코감기'] },
+      { symName: '재채기', keywords: ['재채기'] },
+      { symName: '기침 및 가래', keywords: ['기침', '가래', '마른기침', '목간질'] },
+      { symName: '알레르기 증상', keywords: ['알레르기', '알러지', '두드러기', '눈가려움', '충혈', '비염', '꽃가루'] },
+      { symName: '피부 가려움 및 벌레 물림', keywords: ['피부가려움', '벌레물림', '모기', '벌레', '가려움', '피부염'] },
+      { symName: '구내염 통증', keywords: ['구내염', '입안', '입병', '혀헐음', '입안통증'] }
+    ];
+
+    let homeSearchState = {
+      status: 'idle',
+      query: '',
+      matchedMed: null,
+      matchedMeds: [],
+      matchedSymptom: null
+    };
+
+    let highlightedOtcMedId = null;
+
+    function getMascotSvgMarkup(mode) {
+      if (mode === 2) {
+        return `
+          <svg class="mascot-svg" viewBox="0 0 340 340" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="안내하는 약사 마스코트 캐릭터">
+            <ellipse cx="165" cy="296" rx="84" ry="15" fill="#F2D7DF"/>
+
+            <g transform="translate(88 66) rotate(-42)">
+              <rect x="-24" y="-12" width="48" height="24" rx="12" fill="#FFFFFF" stroke="#362026" stroke-width="4.5"/>
+              <path d="M0 -12 H12 A12 12 0 0 1 12 12 H0 Z" fill="#FE8791" stroke="#362026" stroke-width="4.5"/>
+              <line x1="0" y1="-12" x2="0" y2="12" stroke="#362026" stroke-width="4"/>
+            </g>
+
+            <path d="M54 96 Q54 114 38 114 Q54 114 54 132 Q54 114 70 114 Q54 114 54 96 Z" fill="#FFFFFF" stroke="#FE8791" stroke-width="3.5" stroke-linejoin="round"/>
+
+            <g transform="translate(46 178) rotate(-14)">
+              <path d="M-7 -20 H7 V-7 H20 V7 H7 V20 H-7 V7 H-20 V-7 H-7 Z" fill="#FFD5DC" stroke="#FFD5DC" stroke-width="6" stroke-linejoin="round"/>
+              <path d="M-6 -18 H6 V-6 H18 V6 H6 V18 H-6 V6 H-18 V-6 H-6 Z" fill="#FFE8EC"/>
+            </g>
+
+            <path d="M276 92 L292 78 L299 87 Z" fill="#FE8791"/>
+            <path d="M286 104 L308 96 L311 107 Z" fill="#FE8791"/>
+            <path d="M289 118 L312 117 L310 128 Z" fill="#FE8791"/>
+
+            <path d="M138 258 L131 287 H116" stroke="#362026" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M196 258 L201 287 H217" stroke="#362026" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <rect x="104" y="88" width="128" height="176" rx="64" fill="#FFFFFF"/>
+            <path d="M107 188 Q168 180 229 188 V200 A61 61 0 0 1 107 200 Z" fill="#FE8791"/>
+            <path d="M174 190 Q196 190 212 195 V215 Q202 246 172 252 Q188 232 184 205 Z" fill="#FFA4AE" opacity="0.65"/>
+            <rect x="104" y="88" width="128" height="176" rx="64" stroke="#362026" stroke-width="6.5"/>
+
+            <path d="M122 142 C121 122, 132 108, 148 103" stroke="#F4ECEE" stroke-width="7" stroke-linecap="round"/>
+
+            <path d="M108 188 C80 194, 68 214, 78 234 C86 248, 104 248, 114 244 L126 256 L136 184 Z" fill="#FFFFFF" stroke="#362026" stroke-width="6" stroke-linejoin="round"/>
+            <circle cx="105" cy="233" r="10" fill="#362026"/>
+            <path d="M110 182 L138 184 L126 205 L138 214 L124 256" fill="#FFFFFF" stroke="#362026" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <path d="M196 182 L226 168 L244 188 L224 210 L238 248 C222 258, 206 262, 194 262 Z" fill="#FFFFFF" stroke="#362026" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M196 182 L212 200 L198 212 L204 259" fill="none" stroke="#362026" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <path d="M204 226 Q216 230 227 224" stroke="#D5C8CC" stroke-width="4" stroke-linecap="round"/>
+            <path d="M213 210 H219 V216 H225 V222 H219 V228 H213 V222 H207 V216 H213 Z" fill="#FE8791"/>
+
+            <line x1="242" y1="168" x2="275" y2="118" stroke="#362026" stroke-width="9" stroke-linecap="round"/>
+            <line x1="244" y1="165" x2="273" y2="121" stroke="#FEA886" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="244" cy="166" r="11" fill="#FFFFFF" stroke="#362026" stroke-width="5.5"/>
+
+            <circle cx="147" cy="144" r="24" fill="#FFFFFF" stroke="#362026" stroke-width="5"/>
+            <circle cx="192" cy="142" r="24" fill="#FFFFFF" stroke="#362026" stroke-width="5"/>
+            <ellipse cx="153" cy="141" rx="5.5" ry="9" fill="#362026"/>
+            <ellipse cx="197" cy="139" rx="5.5" ry="9" fill="#362026"/>
+            <circle cx="151" cy="137" r="2" fill="#FFFFFF"/>
+            <circle cx="195" cy="135" r="2" fill="#FFFFFF"/>
+
+            <g stroke="#FE8791" stroke-width="4" stroke-linecap="round">
+              <line x1="115" y1="165" x2="121" y2="155"/>
+              <line x1="123" y1="167" x2="129" y2="157"/>
+              <line x1="131" y1="169" x2="137" y2="159"/>
+
+              <line x1="204" y1="165" x2="210" y2="155"/>
+              <line x1="212" y1="163" x2="218" y2="153"/>
+              <line x1="220" y1="161" x2="226" y2="151"/>
+            </g>
+            <path d="M161 163 H178 L170 176 Z" fill="#FE8791" stroke="#362026" stroke-width="4" stroke-linejoin="round"/>
+          </svg>
+        `;
+      }
+
+      return `
+        <svg class="mascot-svg idle-float" viewBox="0 0 340 340" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="기본 알약 마스코트 캐릭터">
+          <ellipse cx="172" cy="296" rx="74" ry="14" fill="#F2D7DF"/>
+
+          <path d="M74 78 L92 64 L112 92 L101 100 Z" fill="#FE8791"/>
+          <path d="M106 58 L128 50 L132 84 L119 88 Z" fill="#FE8791"/>
+
+          <g transform="translate(248 76) rotate(32)">
+            <rect x="-26" y="-13" width="52" height="26" rx="13" fill="#FFFFFF" stroke="#FFB6C1" stroke-width="4"/>
+            <path d="M0 -13 H13 A13 13 0 0 1 13 13 H0 Z" fill="#FFC4CD"/>
+          </g>
+
+          <path d="M72 118 Q72 132 58 132 Q72 132 72 146 Q72 132 86 132 Q72 132 72 118 Z" fill="#FFFFFF" stroke="#FE8791" stroke-width="3.5" stroke-linejoin="round"/>
+
+          <g transform="translate(68 184) rotate(-14)">
+            <path d="M-7 -20 H7 V-7 H20 V7 H7 V20 H-7 V7 H-20 V-7 H-7 Z" fill="#FFD5DC" stroke="#FFD5DC" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M-6 -18 H6 V-6 H18 V6 H6 V18 H-6 V6 H-18 V-6 H-6 Z" fill="#FFE8EC"/>
+          </g>
+
+          <path d="M114 198 C94 202, 86 218, 88 234" stroke="#362026" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="88" cy="236" r="10" fill="#362026"/>
+          <path d="M230 198 C250 202, 258 218, 256 234" stroke="#362026" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="256" cy="236" r="10" fill="#362026"/>
+
+          <path d="M148 262 L144 289 H129" stroke="#362026" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M196 262 L200 289 H215" stroke="#362026" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <rect x="112" y="92" width="120" height="176" rx="60" fill="#FFFFFF"/>
+          <path d="M112 184 Q172 192 232 184 V208 A60 60 0 0 1 112 208 Z" fill="#FE8791"/>
+          <line x1="112" y1="184" x2="232" y2="184" stroke="#FE8791" stroke-width="4"/>
+          <path d="M214 204 C214 224, 204 240, 188 248" stroke="#FFB6C0" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="176" cy="252" r="4" fill="#FFB6C0"/>
+          <path d="M130 144 C129 124, 140 110, 156 105" stroke="#F4ECEE" stroke-width="7" stroke-linecap="round"/>
+          <rect x="112" y="92" width="120" height="176" rx="60" stroke="#362026" stroke-width="6.5"/>
+
+          <circle cx="151" cy="146" r="23" fill="#FFFFFF" stroke="#362026" stroke-width="5"/>
+          <circle cx="193" cy="146" r="23" fill="#FFFFFF" stroke="#362026" stroke-width="5"/>
+          <ellipse cx="155" cy="145" rx="5" ry="8.5" fill="#362026"/>
+          <ellipse cx="190" cy="145" rx="5" ry="8.5" fill="#362026"/>
+          <circle cx="153" cy="141" r="2" fill="#FFFFFF"/>
+          <circle cx="188" cy="141" r="2" fill="#FFFFFF"/>
+
+          <g stroke="#FE8791" stroke-width="4" stroke-linecap="round">
+            <line x1="122" y1="168" x2="128" y2="158"/>
+            <line x1="130" y1="169" x2="136" y2="159"/>
+            <line x1="138" y1="170" x2="144" y2="160"/>
+
+            <line x1="201" y1="170" x2="207" y2="160"/>
+            <line x1="209" y1="169" x2="215" y2="159"/>
+            <line x1="217" y1="168" x2="223" y2="158"/>
+          </g>
+          <path d="M164 166 H180 L172 178 Z" fill="#FE8791" stroke="#362026" stroke-width="4" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
+    function renderHomeView() {
+      const chipsWrap = document.getElementById('homePopularChips');
+      if (chipsWrap && !chipsWrap.innerHTML) {
+        chipsWrap.innerHTML = POPULAR_HOME_SEARCHES.map(tag => `
+          <button type="button" class="popular-chip" onclick="quickHomeSearch('${tag}')">#${tag}</button>
+        `).join('');
+      }
+
+      const mascotStage = document.getElementById('homeMascotStage');
+      const bubbleEl = document.getElementById('homeSpeechBubble');
+      const contentEl = document.getElementById('homeSpeechContent');
+      if (!mascotStage || !bubbleEl || !contentEl) return;
+
+      const isFound = homeSearchState.status === 'med' || homeSearchState.status === 'symptom';
+      mascotStage.innerHTML = getMascotSvgMarkup(isFound ? 2 : 1);
+      bubbleEl.classList.toggle('clickable', isFound);
+
+      if (homeSearchState.status === 'idle') {
+        contentEl.innerHTML = `
+          <div class="speech-welcome-text">
+            안녕하세요! 궁금한 <strong>약 이름</strong>이나 아픈 <strong>증상</strong>을 입력해 보세요.<br />
+            어떤 증상에 먹는 약인지, <strong>하루 몇 번·몇 시간 간격</strong>으로 복용해야 하는지 알려드릴게요!
+          </div>
+        `;
+        return;
+      }
+
+      if (homeSearchState.status === 'empty') {
+        contentEl.innerHTML = `
+          <div class="speech-welcome-text">
+            입력하신 <strong>‘${escapeHtml(homeSearchState.query)}’</strong>와 일치하는 약이나 증상을 찾지 못했어요.<br />
+            <strong>'두통'</strong>, <strong>'소화불량'</strong>, <strong>'타이레놀'</strong>처럼 다시 검색해 보시겠어요?
+          </div>
+        `;
+        return;
+      }
+
+      if (homeSearchState.status === 'med' && homeSearchState.matchedMed) {
+        const med = homeSearchState.matchedMed;
+        const extraCount = homeSearchState.matchedMeds.length - 1;
+        contentEl.innerHTML = `
+          <div>
+            <span class="speech-res-badge">약품·성분 안내 · ${escapeHtml(med.category)}</span>
+            <div class="speech-res-title">${escapeHtml(med.title)}</div>
+            <div class="speech-res-body">
+              <div><strong>대표 품목:</strong> ${escapeHtml(med.examples)} <span style="color: var(--ink-secondary);">(${escapeHtml(med.ingredient)})</span></div>
+              <div><strong>복용 증상·효능:</strong> ${(med.symptoms || []).join(', ')} — ${escapeHtml(med.uses)}</div>
+              <div class="speech-dosage-box">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <div><strong>1일 복용(사용) 횟수 및 간격:</strong> ${escapeHtml(med.dosage)}</div>
+              </div>
+              <div class="speech-res-caution"><strong>복용 주의사항:</strong> ${escapeHtml(med.caution)}</div>
+              ${extraCount > 0 ? `<div style="font-size: 12px; color: var(--ink-secondary); margin-top: 2px;">* 동일 성분·키워드 관련 일반의약품 ${extraCount}종이 더 있습니다.</div>` : ''}
+            </div>
+            <div class="speech-cta-row">
+              <button type="button" class="speech-cta-btn" onclick="event.stopPropagation(); navigateToOtcFromHome();">
+                약국 판매 일반 의약품 안내 페이지에서 자세히 보기 →
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (homeSearchState.status === 'symptom' && homeSearchState.matchedSymptom) {
+        const sym = homeSearchState.matchedSymptom;
+        const topMeds = homeSearchState.matchedMeds.slice(0, 3);
+        const remainCount = Math.max(0, homeSearchState.matchedMeds.length - 3);
+
+        contentEl.innerHTML = `
+          <div>
+            <span class="speech-res-badge">증상별 약국 상비약 · ${escapeHtml(sym.group)}</span>
+            <div class="speech-res-title">‘${escapeHtml(sym.name)}’ 증상에 참고할 수 있는 일반의약품</div>
+            <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 6px;">${escapeHtml(sym.desc)}</div>
+            <div class="speech-med-mini-list">
+              ${topMeds.map(m => `
+                <div class="speech-med-mini-item">
+                  <div style="font-weight: 700; color: #362026;">• ${escapeHtml(m.title)}</div>
+                  <div style="font-size: 12px; color: var(--ink-secondary);">대표 품목: <strong>${escapeHtml(m.examples)}</strong></div>
+                  <div class="speech-mini-dosage">
+                    <svg class="ico ico-sm" style="width: 12px; height: 12px; margin-top: 2px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>${escapeHtml(m.dosage)}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            ${remainCount > 0 ? `<div style="font-size: 12px; color: var(--ink-secondary); margin-top: 6px;">외 ${remainCount}종의 관련 의약품이 더 있습니다.</div>` : ''}
+            <div class="speech-cta-row">
+              <button type="button" class="speech-cta-btn" onclick="event.stopPropagation(); navigateToOtcFromHome();">
+                약국 판매 일반 의약품 안내 페이지에서 자세히 보기 →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function handleHomeInputChange() {
+      const inputEl = document.getElementById('homeSearchInput');
+      const clearBtn = document.getElementById('homeClearBtn');
+      const val = (inputEl?.value || '').trim();
+      if (clearBtn) {
+        clearBtn.classList.toggle('visible', val.length > 0);
+      }
+      if (!val && homeSearchState.status !== 'idle') {
+        homeSearchState = {
+          status: 'idle',
+          query: '',
+          matchedMed: null,
+          matchedMeds: [],
+          matchedSymptom: null
+        };
+        renderHomeView();
+      }
+    }
+
+    function resetHomeSearch() {
+      const inputEl = document.getElementById('homeSearchInput');
+      const clearBtn = document.getElementById('homeClearBtn');
+      if (inputEl) inputEl.value = '';
+      if (clearBtn) clearBtn.classList.remove('visible');
+      homeSearchState = {
+        status: 'idle',
+        query: '',
+        matchedMed: null,
+        matchedMeds: [],
+        matchedSymptom: null
+      };
+      renderHomeView();
+    }
+
+    function quickHomeSearch(keyword) {
+      const inputEl = document.getElementById('homeSearchInput');
+      if (inputEl) inputEl.value = keyword;
+      handleHomeInputChange();
+      runHomeSearch();
+    }
+
+    function runHomeSearch() {
+      const inputEl = document.getElementById('homeSearchInput');
+      const rawQuery = (inputEl?.value || '').trim();
+      if (!rawQuery) {
+        resetHomeSearch();
+        showToast('약 이름이나 아픈 증상을 입력해주세요');
+        return;
+      }
+
+      const normQuery = rawQuery.toLowerCase().replace(/\s+/g, '');
+
+      let matchedSymptom = OTC_SYMPTOMS.find(s => {
+        const sNorm = s.name.toLowerCase().replace(/\s+/g, '');
+        return sNorm === normQuery || sNorm.includes(normQuery) || normQuery.includes(sNorm);
+      });
+
+      if (!matchedSymptom) {
+        const aliasHit = SYMPTOM_KEYWORD_MAP.find(entry =>
+          entry.keywords.some(kw => {
+            const kwNorm = kw.toLowerCase().replace(/\s+/g, '');
+            return normQuery === kwNorm || normQuery.includes(kwNorm) || (normQuery.length >= 2 && kwNorm.includes(normQuery));
+          })
+        );
+        if (aliasHit) {
+          matchedSymptom = OTC_SYMPTOMS.find(s => s.name === aliasHit.symName) || null;
+        }
+      }
+
+      const matchedMedsByProduct = OTC_MEDICATIONS.filter(m => {
+        const titleNorm = m.title.toLowerCase().replace(/\s+/g, '');
+        const ingNorm = m.ingredient.toLowerCase().replace(/\s+/g, '');
+        const exNorm = m.examples.toLowerCase().replace(/\s+/g, '');
+        return titleNorm.includes(normQuery) || ingNorm.includes(normQuery) || exNorm.includes(normQuery);
+      });
+
+      if (matchedMedsByProduct.length > 0 && !matchedSymptom) {
+        homeSearchState = {
+          status: 'med',
+          query: rawQuery,
+          matchedMed: matchedMedsByProduct[0],
+          matchedMeds: matchedMedsByProduct,
+          matchedSymptom: null
+        };
+        renderHomeView();
+        return;
+      }
+
+      if (matchedSymptom) {
+        const relatedMeds = OTC_MEDICATIONS.filter(m =>
+          Array.isArray(m.symptoms) && m.symptoms.includes(matchedSymptom.name)
+        );
+        homeSearchState = {
+          status: 'symptom',
+          query: rawQuery,
+          matchedMed: null,
+          matchedMeds: relatedMeds,
+          matchedSymptom
+        };
+        renderHomeView();
+        return;
+      }
+
+      if (matchedMedsByProduct.length > 0) {
+        homeSearchState = {
+          status: 'med',
+          query: rawQuery,
+          matchedMed: matchedMedsByProduct[0],
+          matchedMeds: matchedMedsByProduct,
+          matchedSymptom: null
+        };
+        renderHomeView();
+        return;
+      }
+
+      const fallbackSym = OTC_SYMPTOMS.find(s => s.desc.toLowerCase().replace(/\s+/g, '').includes(normQuery));
+      if (fallbackSym) {
+        const relatedMeds = OTC_MEDICATIONS.filter(m =>
+          Array.isArray(m.symptoms) && m.symptoms.includes(fallbackSym.name)
+        );
+        homeSearchState = {
+          status: 'symptom',
+          query: rawQuery,
+          matchedMed: null,
+          matchedMeds: relatedMeds,
+          matchedSymptom: fallbackSym
+        };
+        renderHomeView();
+        return;
+      }
+
+      const fallbackMeds = OTC_MEDICATIONS.filter(m => m.uses.toLowerCase().replace(/\s+/g, '').includes(normQuery));
+      if (fallbackMeds.length > 0) {
+        homeSearchState = {
+          status: 'med',
+          query: rawQuery,
+          matchedMed: fallbackMeds[0],
+          matchedMeds: fallbackMeds,
+          matchedSymptom: null
+        };
+        renderHomeView();
+        return;
+      }
+
+      homeSearchState = {
+        status: 'empty',
+        query: rawQuery,
+        matchedMed: null,
+        matchedMeds: [],
+        matchedSymptom: null
+      };
+      renderHomeView();
+    }
+
+    function handleSpeechBubbleClick(e) {
+      if (e.target && e.target.closest('button')) return;
+      if (homeSearchState.status === 'med' || homeSearchState.status === 'symptom') {
+        navigateToOtcFromHome();
+      }
+    }
+
+    function navigateToOtcFromHome() {
+      if (homeSearchState.status === 'symptom' && homeSearchState.matchedSymptom) {
+        const sym = homeSearchState.matchedSymptom;
+        selectedOtcCategory = sym.group;
+        selectedOtcSymptomId = sym.id;
+        highlightedOtcMedId = null;
+        const otcSearchEl = document.getElementById('otcSearchInput');
+        if (otcSearchEl) otcSearchEl.value = '';
+        switchTab('pharmacy');
+        setTimeout(() => {
+          const detailBox = document.getElementById('otcSymptomDetailBox');
+          if (detailBox) detailBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 60);
+        return;
+      }
+
+      if (homeSearchState.status === 'med' && homeSearchState.matchedMed) {
+        const med = homeSearchState.matchedMed;
+        selectedOtcCategory = med.category;
+        selectedOtcSymptomId = null;
+        highlightedOtcMedId = med.id;
+        const otcSearchEl = document.getElementById('otcSearchInput');
+        if (otcSearchEl) otcSearchEl.value = homeSearchState.query;
+        switchTab('pharmacy');
+        setTimeout(() => {
+          const targetCard = document.getElementById(`otc-card-${med.id}`);
+          if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 60);
+      }
+    }
+
+    /* ================= Naver Map Direct Search Helpers ================= */
+    function buildNaverMapSearchUrl(keyword) {
+      return `https://map.naver.com/p/search/${encodeURIComponent(keyword)}`;
+    }
+
+    function updateNaverShortcutLinks() {
+      const region = (document.getElementById('baseLocationInput')?.value || '').trim();
+
+      const nearbyKeyword = region ? `${region} 약국` : '내 주변 약국';
+      const nightKeyword = region ? `${region} 야간 약국` : '야간 약국';
+      const holidayKeyword = region ? `${region} 일요일 약국` : '일요일 약국';
+
+      const nearbyEl = document.getElementById('shortcutNearbyLink');
+      const nightEl = document.getElementById('shortcutNightLink');
+      const holidayEl = document.getElementById('shortcutHolidayLink');
+
+      if (nearbyEl) {
+        nearbyEl.href = buildNaverMapSearchUrl(nearbyKeyword);
+        document.getElementById('shortcutNearbyHint').textContent = `${nearbyKeyword} ↗`;
+      }
+      if (nightEl) {
+        nightEl.href = buildNaverMapSearchUrl(nightKeyword);
+        document.getElementById('shortcutNightHint').textContent = `${nightKeyword} ↗`;
+      }
+      if (holidayEl) {
+        holidayEl.href = buildNaverMapSearchUrl(holidayKeyword);
+        document.getElementById('shortcutHolidayHint').textContent = `${holidayKeyword} ↗`;
+      }
+    }
+
+    function renderRecentPharmacySearches() {
+      const wrap = document.getElementById('recentPharmacyWrap');
+      const container = document.getElementById('recentPharmacyChips');
+      if (!wrap || !container) return;
+
+      const list = Array.isArray(state.recentPharmacySearches) ? state.recentPharmacySearches : [];
+      if (list.length === 0) {
+        wrap.style.display = 'none';
+        container.innerHTML = '';
+        return;
+      }
+
+      wrap.style.display = 'block';
+      container.innerHTML = list.map(term => `
+        <span class="prn-chip" style="padding-right: 6px;">
+          <button type="button" style="border: none; background: transparent; color: inherit; font: inherit; cursor: pointer;" onclick="searchNaverPharmacy('${escapeHtml(term)}')">
+            ${escapeHtml(term)}
+          </button>
+          <button type="button" style="border: none; background: transparent; color: var(--ink-muted); font-size: 12px; cursor: pointer; padding: 0 4px;" onclick="removeRecentPharmacySearch('${escapeHtml(term)}')" aria-label="최근 검색어 삭제">
+            ×
+          </button>
+        </span>
+      `).join('');
+    }
+
+    function removeRecentPharmacySearch(term) {
+      state.recentPharmacySearches = (state.recentPharmacySearches || []).filter(item => item !== term);
+      saveState();
+      renderRecentPharmacySearches();
+    }
+
+    function searchNaverPharmacy(customRegion) {
+      const inputEl = document.getElementById('baseLocationInput');
+      if (typeof customRegion === 'string') {
+        inputEl.value = customRegion;
+        updateNaverShortcutLinks();
+      }
+
+      const region = (inputEl.value || '').trim();
+      if (!region) {
+        showToast('지역명을 먼저 입력해주세요 (예: 양덕동, 역삼동)');
+        inputEl.focus();
+        return;
+      }
+
+      const searchKeyword = `${region} 약국`;
+      const naverUrl = buildNaverMapSearchUrl(searchKeyword);
+
+      const prev = Array.isArray(state.recentPharmacySearches) ? state.recentPharmacySearches : [];
+      state.recentPharmacySearches = [region, ...prev.filter(item => item !== region)].slice(0, 6);
+      saveState();
+      renderRecentPharmacySearches();
+
+      const guideBox = document.getElementById('naverResultGuideBox');
+      guideBox.innerHTML = `
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div>
+            <strong style="color: var(--ink-primary);">[${escapeHtml(searchKeyword)}]</strong> 네이버 지도 검색 창이 연결되었습니다.
+            <div style="margin-top: 3px;">새 탭이 자동으로 열리지 않은 경우 아래 버튼을 눌러 네이버 지도에서 실제 영업 중인 약국과 길찾기를 바로 확인하세요.</div>
+          </div>
+          <a class="btn btn-primary btn-full" href="${naverUrl}" target="_blank" rel="noopener noreferrer">
+            네이버 지도에서 '${escapeHtml(searchKeyword)}' 바로 보기 ↗
+          </a>
+        </div>
+      `;
+
+      window.open(naverUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function getLocalDateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseLocalDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(dateStr, days) {
+      const dt = parseLocalDate(dateStr);
+      dt.setDate(dt.getDate() + days);
+      return getLocalDateStr(dt);
+    }
+
+    function diffDays(startStr, endStr) {
+      const d1 = parseLocalDate(startStr);
+      const d2 = parseLocalDate(endStr);
+      return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatKoreanDate(dateStr) {
+      const dt = parseLocalDate(dateStr);
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      return `${dt.getFullYear()}년 ${dt.getMonth() + 1}월 ${dt.getDate()}일 (${days[dt.getDay()]})`;
+    }
+
+    function formatShortKoreanDate(dateStr) {
+      const dt = parseLocalDate(dateStr);
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      return `${dt.getMonth() + 1}월 ${dt.getDate()}일 (${days[dt.getDay()]})`;
+    }
+
+    function getCategoryIcon(iconKey) {
+      const icons = {
+        pulse: '<svg class="ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+        drop: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+        thermo: '<svg class="ico" viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>',
+        moon: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+        eye: '<svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+        wind: '<svg class="ico" viewBox="0 0 24 24"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>'
+      };
+      return icons[iconKey] || icons.pulse;
+    }
+
+    function getDefaultState() {
+      const today = getLocalDateStr();
+      const start1 = addDays(today, -45);
+      const start2 = addDays(today, -15);
+      const examDate = addDays(today, 5);
+
+      return {
+        baseCycle: 28,
+        periodDuration: 5,
+        periodStarts: [start1, start2],
+        categories: [...DEFAULT_CATEGORIES],
+        meds: [
+          { id: 'med_1', name: '종합비타민', timeLabel: '아침/등교 전', endDate: null, prn: false },
+          { id: 'med_2', name: '처방 감기약', timeLabel: '저녁/하교 후', endDate: addDays(today, 2), prn: false },
+          { id: 'med_3', name: '유산균', timeLabel: '자기 전', endDate: null, prn: false },
+          { id: 'med_4', name: '이부프로펜 (진통제)', timeLabel: '필요시', endDate: null, prn: true },
+          { id: 'med_5', name: '소화제', timeLabel: '필요시', endDate: null, prn: true }
+        ],
+        medLogs: {},
+        prnLogs: {},
+        symptomLogs: {},
+        calEntries: {
+          [examDate]: [
+            { id: 'ce_1', type: 'event', text: '중간고사 시작' }
+          ],
+          [today]: [
+            { id: 'ce_2', type: 'memo', text: '하교 후 약국 들러 상비약 보충하기' }
+          ]
+        },
+        recentPharmacySearches: [],
+        guideDismissed: false,
+        isSample: true
+      };
+    }
+
+    let state = loadState();
+    let selectedSymCatId = null;
+    let selectedSymLevel = 3;
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let selectedDateStr = getLocalDateStr();
+    let calEntryMode = 'event';
+
+    let selectedOtcCategory = '전체';
+    let selectedOtcSymptomId = null;
+    let aiSelectedSyms = new Set();
+    let aiSeverity = '보통';
+    let aiPurpose = 'interaction';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...getDefaultState(),
+          ...parsed,
+          categories: Array.isArray(parsed.categories) && parsed.categories.length > 0
+            ? parsed.categories
+            : [...DEFAULT_CATEGORIES],
+          recentPharmacySearches: Array.isArray(parsed.recentPharmacySearches)
+            ? parsed.recentPharmacySearches
+            : []
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('저장 공간이 부족하여 일부 데이터가 저장되지 않았습니다');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function copyTextSafe(text, successMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg);
+        }).catch(() => {
+          fallbackCopy(text, successMsg);
+        });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('복사에 실패했습니다. 텍스트를 직접 선택해 복사해주세요');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ================= Smart Adaptive Cycle Calculator ================= */
+    function getCycleAnalytics() {
+      const starts = [...state.periodStarts].sort();
+      const intervals = [];
+
+      for (let i = 1; i < starts.length; i++) {
+        const gap = diffDays(starts[i - 1], starts[i]);
+        if (gap >= 15 && gap <= 60) {
+          intervals.push({ from: starts[i - 1], to: starts[i], days: gap });
+        }
+      }
+
+      let effectiveCycle = Number(state.baseCycle) || 28;
+      let isAutoAdjusted = false;
+
+      if (intervals.length > 0) {
+        const recent = intervals.slice(-6);
+        const sum = recent.reduce((acc, item) => acc + item.days, 0);
+        effectiveCycle = Math.round(sum / recent.length);
+        isAutoAdjusted = true;
+      }
+
+      const lastStart = starts.length > 0 ? starts[starts.length - 1] : null;
+      const nextPredictedStart = lastStart ? addDays(lastStart, effectiveCycle) : null;
+
+      const actualSet = new Set();
+      starts.forEach(s => {
+        for (let d = 0; d < state.periodDuration; d++) {
+          actualSet.add(addDays(s, d));
+        }
+      });
+
+      const predSet = new Set();
+      if (nextPredictedStart) {
+        for (let c = 0; c < 2; c++) {
+          const base = addDays(nextPredictedStart, c * effectiveCycle);
+          for (let d = 0; d < state.periodDuration; d++) {
+            const ds = addDays(base, d);
+            if (!actualSet.has(ds)) predSet.add(ds);
+          }
+        }
+      }
+
+      return {
+        starts,
+        intervals,
+        effectiveCycle,
+        isAutoAdjusted,
+        lastStart,
+        nextPredictedStart,
+        actualSet,
+        predSet
+      };
+    }
+
+    /* ================= Navigation & Guide ================= */
+    let currentActiveTab = 'home';
+
+    function switchTab(tabName) {
+      currentActiveTab = tabName;
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.d-nav-btn, .m-nav-btn').forEach(b => b.classList.remove('active'));
+
+      const targetView = document.getElementById(`view-${tabName}`);
+      if (targetView) targetView.classList.add('active');
+      document.querySelectorAll(`[data-tab="${tabName}"]`).forEach(b => b.classList.add('active'));
+
+      renderGuideBanner();
+
+      if (tabName === 'home') renderHomeView();
+      if (tabName === 'today') renderToday();
+      if (tabName === 'calendar') renderCalendar();
+      if (tabName === 'pharmacy') renderPharmacyTab();
+      if (tabName === 'ai') renderAiTab();
+      if (tabName === 'settings') renderSettings();
+    }
+
+    function dismissGuide() {
+      state.guideDismissed = true;
+      saveState();
+      renderGuideBanner();
+    }
+
+    function openGuide() {
+      state.guideDismissed = false;
+      saveState();
+      const banner = document.getElementById('guideBanner');
+      banner.style.display = 'block';
+      document.getElementById('sampleFooterRow').style.display = state.isSample ? 'flex' : 'none';
+    }
+
+    function renderGuideBanner() {
+      const banner = document.getElementById('guideBanner');
+      if (currentActiveTab === 'home') {
+        banner.style.display = 'none';
+      } else {
+        banner.style.display = state.guideDismissed ? 'none' : 'block';
+      }
+      const footerRow = document.getElementById('sampleFooterRow');
+      footerRow.style.display = state.isSample ? 'flex' : 'none';
+    }
+
+    function clearSampleData() {
+      state.periodStarts = [];
+      state.meds = [];
+      state.medLogs = {};
+      state.prnLogs = {};
+      state.symptomLogs = {};
+      state.calEntries = {};
+      state.recentPharmacySearches = [];
+      state.isSample = false;
+      saveState();
+      renderAll();
+      showToast('샘플 데이터를 비웠습니다. 이제 내 기록을 시작하세요');
+    }
+
+    /* ================= TAB 1: Today Check ================= */
+    function renderToday() {
+      const today = getLocalDateStr();
+      const analytics = getCycleAnalytics();
+
+      document.getElementById('todayDateDisplay').textContent = formatKoreanDate(today);
+
+      const periodBtn = document.getElementById('todayPeriodBtn');
+      const isTodayStart = state.periodStarts.includes(today);
+      if (analytics.actualSet.has(today) && analytics.lastStart) {
+        const dayNum = diffDays(analytics.lastStart, today) + 1;
+        document.getElementById('cycleStatusHeadline').textContent = `생리 ${dayNum}일째`;
+      } else if (analytics.nextPredictedStart) {
+        const gap = diffDays(today, analytics.nextPredictedStart);
+        if (gap > 0) {
+          document.getElementById('cycleStatusHeadline').textContent = `다음 생리 예정일까지 D-${gap}`;
+        } else if (gap === 0) {
+          document.getElementById('cycleStatusHeadline').textContent = '오늘이 생리 예정일입니다';
+        } else {
+          document.getElementById('cycleStatusHeadline').textContent = `생리 예정일보다 ${Math.abs(gap)}일 지났습니다`;
+        }
+      } else {
+        document.getElementById('cycleStatusHeadline').textContent = '달력에서 첫 생리 시작일을 기록해보세요';
+      }
+
+      periodBtn.textContent = isTodayStart ? '오늘 시작일 해제' : '오늘 시작일로 기록';
+      periodBtn.classList.toggle('active-rose', isTodayStart);
+
+      const metaEl = document.getElementById('cycleStatusMeta');
+      metaEl.innerHTML = analytics.isAutoAdjusted
+        ? `적용 주기: <strong>${analytics.effectiveCycle}일</strong> <span class="auto-badge">실제 기록 평균 반영</span>`
+        : `적용 주기: <strong>${analytics.effectiveCycle}일</strong> (기본 설정)`;
+
+      const ddayStrip = document.getElementById('upcomingDdayStrip');
+      const upcoming = [];
+      Object.entries(state.calEntries).forEach(([dStr, list]) => {
+        const gap = diffDays(today, dStr);
+        if (gap >= 0 && gap <= 30) {
+          list.filter(item => item.type === 'event').forEach(ev => {
+            upcoming.push({ text: ev.text, gap });
+          });
+        }
+      });
+      upcoming.sort((a, b) => a.gap - b.gap);
+
+      if (upcoming.length === 0) {
+        ddayStrip.style.display = 'none';
+      } else {
+        ddayStrip.style.display = 'flex';
+        ddayStrip.innerHTML = upcoming.slice(0, 4).map(u => `
+          <span class="dday-tag num">${escapeHtml(u.text)} · ${u.gap === 0 ? 'D-Day' : 'D-' + u.gap}</span>
+        `).join('');
+      }
+
+      const activeMeds = state.meds.filter(m => !m.prn && (!m.endDate || m.endDate >= today));
+      const todayChecks = state.medLogs[today] || {};
+      const slotListEl = document.getElementById('timeSlotList');
+
+      if (activeMeds.length === 0) {
+        slotListEl.innerHTML = `
+          <div style="margin-top: 14px; padding: 20px; border: 1px dashed var(--border-strong); border-radius: var(--radius-control); text-align: center; font-size: 13px; color: var(--ink-secondary);">
+            등록된 정기 복용 약이 없습니다. 우측 상단 <strong>[+ 약 추가]</strong> 버튼으로 약을 등록하세요.
+          </div>
+        `;
+      } else {
+        let html = '';
+        TIME_SLOTS.forEach(slot => {
+          const slotMeds = activeMeds.filter(m => m.timeLabel === slot);
+          if (slotMeds.length === 0) return;
+          const slotAllDone = slotMeds.every(m => !!todayChecks[m.id]);
+
+          html += `
+            <div class="slot-group">
+              <div class="slot-header">
+                <span class="slot-title">${slot}</span>
+                <button type="button" class="slot-batch-btn ${slotAllDone ? 'done' : ''}" onclick="toggleSlotBatch('${slot}')">
+                  ${slotAllDone ? '완료됨' : '시간대 일괄 체크'}
+                </button>
+              </div>
+              <div>
+                ${slotMeds.map(m => {
+                  const checked = !!todayChecks[m.id];
+                  let rxBadge = '';
+                  if (m.endDate) {
+                    const left = diffDays(today, m.endDate) + 1;
+                    rxBadge = `<span class="rx-dday num">${left}일 남음</span>`;
+                  }
+                  return `
+                    <div class="med-row ${checked ? 'checked' : ''}" onclick="toggleMedCheck('${m.id}')">
+                      <div class="med-row-left">
+                        <div class="check-box">
+                          ${checked ? '<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                        </div>
+                        <span class="med-name">${escapeHtml(m.name)}${rxBadge}</span>
+                      </div>
+                      <button type="button" class="icon-btn-del" onclick="event.stopPropagation(); deleteMed('${m.id}')" aria-label="삭제">
+                        <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        });
+        slotListEl.innerHTML = html;
+      }
+
+      const globalAllDone = activeMeds.length > 0 && activeMeds.every(m => !!todayChecks[m.id]);
+      const globalBtn = document.getElementById('globalCheckAllBtn');
+      globalBtn.classList.toggle('completed', globalAllDone);
+      document.getElementById('globalCheckAllText').textContent = globalAllDone
+        ? '오늘 복용 약 모두 완료됨'
+        : '오늘 약 모두 완료';
+
+      const prnMeds = state.meds.filter(m => m.prn);
+      document.getElementById('prnChipWrap').innerHTML = prnMeds.map(m => `
+        <button type="button" class="prn-chip" onclick="logPrnMed('${escapeHtml(m.name)}')">
+          + ${escapeHtml(m.name)}
+        </button>
+      `).join('');
+
+      const prnToday = state.prnLogs[today] || [];
+      document.getElementById('prnTodayLogs').innerHTML = prnToday.map(log => `
+        <div class="prn-log-row">
+          <div>
+            <strong>${escapeHtml(log.name)}</strong>
+            <span class="num" style="color: var(--ink-muted); margin-left: 4px;">${log.time}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <div class="relief-seg">
+              <button type="button" class="relief-opt ${log.relief === 'better' ? 'sel-better' : ''}" onclick="setPrnRelief('${log.id}', 'better')">호전됨</button>
+              <button type="button" class="relief-opt ${log.relief === 'same' ? 'sel-same' : ''}" onclick="setPrnRelief('${log.id}', 'same')">비슷함</button>
+              <button type="button" class="relief-opt ${log.relief === 'worse' ? 'sel-worse' : ''}" onclick="setPrnRelief('${log.id}', 'worse')">변화없음</button>
+            </div>
+            <button type="button" class="icon-btn-del" onclick="deletePrnLog('${log.id}')" aria-label="기록 삭제">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('symptomCategoryGrid').innerHTML = state.categories.map(cat => `
+        <button type="button" class="sym-cat-btn ${selectedSymCatId === cat.id ? 'selected' : ''}" onclick="openSymDrawer('${cat.id}')">
+          ${getCategoryIcon(cat.icon)}
+          <span>${escapeHtml(cat.name)}</span>
+        </button>
+      `).join('');
+
+      const todaySyms = state.symptomLogs[today] || [];
+      document.getElementById('todaySymLogList').innerHTML = todaySyms.map(s => `
+        <div class="sym-log-item">
+          <div>
+            <div>
+              <strong>${escapeHtml(s.catName)}</strong>
+              <span class="lv-tag num">${s.level}단계</span>
+              <span class="num" style="font-size: 11.5px; color: var(--ink-muted); margin-left: 5px;">${s.time}</span>
+            </div>
+            ${s.memo ? `<div style="font-size: 12.5px; color: var(--ink-secondary); margin-top: 3px;">${escapeHtml(s.memo)}</div>` : ''}
+          </div>
+          <button type="button" class="icon-btn-del" onclick="deleteSymLog('${s.id}')" aria-label="삭제">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleTodayPeriodStart() {
+      const today = getLocalDateStr();
+      const idx = state.periodStarts.indexOf(today);
+      if (idx >= 0) {
+        state.periodStarts.splice(idx, 1);
+        showToast('오늘 생리 시작일 기록이 해제되었습니다');
+      } else {
+        state.periodStarts.push(today);
+        state.periodStarts.sort();
+        showToast('오늘 생리 시작일이 기록되어 주기가 자동 업데이트되었습니다');
+      }
+      saveState();
+      renderToday();
+    }
+
+    function toggleMedCheck(medId) {
+      const today = getLocalDateStr();
+      if (!state.medLogs[today]) state.medLogs[today] = {};
+      state.medLogs[today][medId] = !state.medLogs[today][medId];
+      saveState();
+      renderToday();
+    }
+
+    function toggleSlotBatch(slotName) {
+      const today = getLocalDateStr();
+      const slotMeds = state.meds.filter(m => !m.prn && m.timeLabel === slotName && (!m.endDate || m.endDate >= today));
+      if (slotMeds.length === 0) return;
+      if (!state.medLogs[today]) state.medLogs[today] = {};
+      const allDone = slotMeds.every(m => !!state.medLogs[today][m.id]);
+      slotMeds.forEach(m => {
+        state.medLogs[today][m.id] = !allDone;
+      });
+      saveState();
+      renderToday();
+      if (!allDone) showToast(`${slotName} 복약이 일괄 완료되었습니다`);
+    }
+
+    function toggleAllTodayMeds() {
+      const today = getLocalDateStr();
+      const activeMeds = state.meds.filter(m => !m.prn && (!m.endDate || m.endDate >= today));
+      if (activeMeds.length === 0) {
+        showToast('먼저 복용할 약을 추가해주세요');
+        return;
+      }
+      if (!state.medLogs[today]) state.medLogs[today] = {};
+      const allDone = activeMeds.every(m => !!state.medLogs[today][m.id]);
+      activeMeds.forEach(m => {
+        state.medLogs[today][m.id] = !allDone;
+      });
+      saveState();
+      renderToday();
+      if (!allDone) showToast('오늘 예정된 모든 복약을 완료했습니다');
+    }
+
+    function logPrnMed(name) {
+      const today = getLocalDateStr();
+      if (!state.prnLogs[today]) state.prnLogs[today] = [];
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.prnLogs[today].push({
+        id: 'prn_' + Date.now(),
+        name,
+        time,
+        relief: 'pending'
+      });
+      saveState();
+      renderToday();
+      showToast(`${name} 복용 시각이 기록되었습니다`);
+    }
+
+    function setPrnRelief(logId, status) {
+      const today = getLocalDateStr();
+      const target = (state.prnLogs[today] || []).find(item => item.id === logId);
+      if (target) target.relief = status;
+      saveState();
+      renderToday();
+    }
+
+    function deletePrnLog(logId) {
+      const today = getLocalDateStr();
+      state.prnLogs[today] = (state.prnLogs[today] || []).filter(item => item.id !== logId);
+      saveState();
+      renderToday();
+    }
+
+    function openSymDrawer(catId) {
+      selectedSymCatId = catId;
+      const cat = state.categories.find(c => c.id === catId);
+      document.getElementById('drawerSymTitle').textContent = `${cat ? cat.name : '증상'} 강도 및 메모`;
+      document.getElementById('symMemoInput').value = '';
+      selectSymLevel(3);
+      document.getElementById('symptomDrawer').classList.add('open');
+      renderToday();
+    }
+
+    function closeSymDrawer() {
+      selectedSymCatId = null;
+      document.getElementById('symptomDrawer').classList.remove('open');
+      renderToday();
+    }
+
+    function selectSymLevel(lv) {
+      selectedSymLevel = lv;
+      const labels = { 1: '1단계 (약함)', 2: '2단계 (조금 불편)', 3: '3단계 (보통)', 4: '4단계 (심함)', 5: '5단계 (극심)' };
+      document.getElementById('drawerLevelLabel').textContent = labels[lv] || `${lv}단계`;
+      document.querySelectorAll('#intensityBtns .level-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.lv) === lv);
+      });
+    }
+
+    function saveSymptomLog() {
+      if (!selectedSymCatId) return;
+      const cat = state.categories.find(c => c.id === selectedSymCatId);
+      const today = getLocalDateStr();
+      if (!state.symptomLogs[today]) state.symptomLogs[today] = [];
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      state.symptomLogs[today].push({
+        id: 'sym_' + Date.now(),
+        catId: selectedSymCatId,
+        catName: cat ? cat.name : '증상',
+        level: selectedSymLevel,
+        memo: document.getElementById('symMemoInput').value.trim(),
+        time
+      });
+
+      closeSymDrawer();
+      saveState();
+      renderToday();
+      showToast('증상 기록이 저장되었습니다');
+    }
+
+    function deleteSymLog(logId) {
+      const today = getLocalDateStr();
+      state.symptomLogs[today] = (state.symptomLogs[today] || []).filter(s => s.id !== logId);
+      saveState();
+      renderToday();
+    }
+
+    /* ================= Modals (Add Med / Add Category) ================= */
+    function openMedModal() {
+      document.getElementById('medNameInput').value = '';
+      document.getElementById('medTypeSelect').value = 'daily';
+      toggleMedDurationVisibility();
+      document.getElementById('medModal').classList.add('open');
+    }
+
+    function toggleMedDurationVisibility() {
+      const isPrn = document.getElementById('medTypeSelect').value === 'prn';
+      document.getElementById('dailyMedFields').style.display = isPrn ? 'none' : 'grid';
+    }
+
+    function addMedication() {
+      const name = document.getElementById('medNameInput').value.trim();
+      if (!name) {
+        showToast('약 이름을 입력해주세요');
+        return;
+      }
+      const isPrn = document.getElementById('medTypeSelect').value === 'prn';
+      const timeLabel = document.getElementById('medSlotSelect').value;
+      const days = Number(document.getElementById('medDurationSelect').value);
+      const endDate = (!isPrn && days > 0) ? addDays(getLocalDateStr(), days - 1) : null;
+
+      state.meds.push({
+        id: 'med_' + Date.now(),
+        name,
+        timeLabel: isPrn ? '필요시' : timeLabel,
+        endDate,
+        prn: isPrn
+      });
+      saveState();
+      closeModal('medModal');
+      renderToday();
+      showToast('새 약이 등록되었습니다');
+    }
+
+    function deleteMed(medId) {
+      state.meds = state.meds.filter(m => m.id !== medId);
+      saveState();
+      renderToday();
+      showToast('약 항목이 삭제되었습니다');
+    }
+
+    function openCatModal() {
+      document.getElementById('catNameInput').value = '';
+      document.getElementById('catModal').classList.add('open');
+    }
+
+    function addSymptomCategory() {
+      const name = document.getElementById('catNameInput').value.trim();
+      const icon = document.getElementById('catIconSelect').value;
+      if (!name) {
+        showToast('증상 이름을 입력해주세요');
+        return;
+      }
+      state.categories.push({
+        id: 'cat_' + Date.now(),
+        name,
+        icon
+      });
+      saveState();
+      closeModal('catModal');
+      renderToday();
+      renderAiSymGrid();
+      showToast(`'${name}' 카테고리가 추가되었습니다`);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function closeModalOnBg(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    /* ================= TAB 2: Calendar & Schedule ================= */
+    function changeMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear--;
+      } else if (calMonth > 11) {
+        calMonth = 0;
+        calYear++;
+      }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const analytics = getCycleAnalytics();
+      const today = getLocalDateStr();
+      document.getElementById('calMonthHeading').textContent = `${calYear}년 ${calMonth + 1}월`;
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const lastDate = new Date(calYear, calMonth + 1, 0).getDate();
+      const grid = document.getElementById('calendarGrid');
+      let html = '';
+
+      for (let i = 0; i < firstDay; i++) {
+        html += '<div class="cal-cell empty"></div>';
+      }
+
+      for (let d = 1; d <= lastDate; d++) {
+        const dStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isActual = analytics.actualSet.has(dStr);
+        const isPred = analytics.predSet.has(dStr);
+        const hasMed = state.medLogs[dStr] && Object.values(state.medLogs[dStr]).some(Boolean);
+        const hasSym = (state.symptomLogs[dStr] && state.symptomLogs[dStr].length > 0) ||
+                       (state.prnLogs[dStr] && state.prnLogs[dStr].length > 0);
+        const hasEntry = state.calEntries[dStr] && state.calEntries[dStr].length > 0;
+
+        let cls = 'cal-cell num';
+        if (dStr === today) cls += ' today';
+        if (dStr === selectedDateStr) cls += ' selected';
+        if (isActual) cls += ' period-actual';
+        else if (isPred) cls += ' period-pred';
+
+        html += `
+          <div class="${cls}" onclick="selectCalendarDate('${dStr}')">
+            <span>${d}</span>
+            <div class="cal-dots">
+              ${hasMed ? '<span class="dot" style="background: var(--color-sub);"></span>' : ''}
+              ${hasSym ? '<span class="dot" style="background: var(--color-main);"></span>' : ''}
+              ${hasEntry ? '<span class="dot" style="background: var(--ink-primary);"></span>' : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+      renderSelectedDatePanel();
+    }
+
+    function selectCalendarDate(dStr) {
+      selectedDateStr = dStr;
+      renderCalendar();
+    }
+
+    function toggleSelectedDatePeriodStart() {
+      const idx = state.periodStarts.indexOf(selectedDateStr);
+      if (idx >= 0) {
+        state.periodStarts.splice(idx, 1);
+        showToast('선택한 날짜의 생리 시작일이 해제되었습니다');
+      } else {
+        state.periodStarts.push(selectedDateStr);
+        state.periodStarts.sort();
+        showToast('생리 시작일이 기록되어 주기가 자동 업데이트되었습니다');
+      }
+      saveState();
+      renderCalendar();
+      renderToday();
+    }
+
+    function setCalEntryMode(mode) {
+      calEntryMode = mode;
+      document.getElementById('segEventBtn').classList.toggle('active', mode === 'event');
+      document.getElementById('segMemoBtn').classList.toggle('active', mode === 'memo');
+      document.getElementById('calEntryInput').placeholder = mode === 'event'
+        ? '예: 중간고사 시작, 병원 예약'
+        : '예: 수면 부족, 물 충분히 마시기';
+    }
+
+    function addCalendarEntry() {
+      const input = document.getElementById('calEntryInput');
+      const text = input.value.trim();
+      if (!text) {
+        showToast('내용을 입력해주세요');
+        return;
+      }
+      if (!state.calEntries[selectedDateStr]) state.calEntries[selectedDateStr] = [];
+      state.calEntries[selectedDateStr].push({
+        id: 'ce_' + Date.now(),
+        type: calEntryMode,
+        text
+      });
+      input.value = '';
+      saveState();
+      renderCalendar();
+      renderToday();
+      showToast(calEntryMode === 'event' ? '일정이 추가되었습니다' : '메모가 저장되었습니다');
+    }
+
+    function deleteCalendarEntry(dStr, entryId) {
+      state.calEntries[dStr] = (state.calEntries[dStr] || []).filter(item => item.id !== entryId);
+      if (state.calEntries[dStr].length === 0) delete state.calEntries[dStr];
+      saveState();
+      renderCalendar();
+      renderToday();
+    }
+
+    function renderSelectedDatePanel() {
+      const analytics = getCycleAnalytics();
+      document.getElementById('selectedDateHeading').textContent = formatShortKoreanDate(selectedDateStr);
+
+      const isStart = state.periodStarts.includes(selectedDateStr);
+      const toggleBtn = document.getElementById('calPeriodToggleBtn');
+      toggleBtn.textContent = isStart ? '생리 시작일 해제' : '이날 생리 시작일로 기록';
+      toggleBtn.classList.toggle('active-rose', isStart);
+
+      const items = [];
+
+      if (analytics.actualSet.has(selectedDateStr)) {
+        items.push(`<div class="day-entry-row" style="border-left: 3px solid var(--color-main);"><span><strong>생리 기간</strong>으로 기록된 날짜입니다.</span></div>`);
+      } else if (analytics.predSet.has(selectedDateStr)) {
+        items.push(`<div class="day-entry-row" style="border-left: 3px dashed var(--color-main);"><span>자동 계산된 <strong>생리 예정</strong> 기간입니다.</span></div>`);
+      }
+
+      (state.calEntries[selectedDateStr] || []).forEach(entry => {
+        const badge = entry.type === 'event' ? '[일정]' : '[메모]';
+        items.push(`
+          <div class="day-entry-row ${entry.type === 'event' ? 'type-event' : 'type-memo'}">
+            <span><strong>${badge}</strong> ${escapeHtml(entry.text)}</span>
+            <button type="button" class="icon-btn-del" onclick="deleteCalendarEntry('${selectedDateStr}', '${entry.id}')" aria-label="삭제">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        `);
+      });
+
+      const medsDone = state.medLogs[selectedDateStr] || {};
+      const doneNames = state.meds.filter(m => medsDone[m.id]).map(m => m.name);
+      if (doneNames.length > 0) {
+        items.push(`<div class="day-entry-row"><span><strong>복약 완료:</strong> ${escapeHtml(doneNames.join(', '))}</span></div>`);
+      }
+
+      (state.prnLogs[selectedDateStr] || []).forEach(p => {
+        items.push(`<div class="day-entry-row"><span><strong>필요시 복용:</strong> ${escapeHtml(p.name)} (${p.time})</span></div>`);
+      });
+
+      (state.symptomLogs[selectedDateStr] || []).forEach(s => {
+        items.push(`<div class="day-entry-row"><span><strong>증상 기록:</strong> ${escapeHtml(s.catName)} ${s.level}단계${s.memo ? ' · ' + escapeHtml(s.memo) : ''}</span></div>`);
+      });
+
+      const container = document.getElementById('selectedDateEntries');
+      container.innerHTML = items.length > 0
+        ? items.join('')
+        : '<div style="padding: 18px; text-align: center; font-size: 13px; color: var(--ink-muted); border: 1px dashed var(--border-hairline); border-radius: var(--radius-control);">기록된 내역이 없습니다. 상단 입력창에서 일정이나 메모를 추가해보세요.</div>';
+    }
+
+    /* ================= TAB 3: Pharmacy & OTC Guide ================= */
+    function renderPharmacyTab() {
+      renderOtcCategoryPills();
+      renderOtcSymptomPills();
+      renderOtcList();
+      updateNaverShortcutLinks();
+      renderRecentPharmacySearches();
+    }
+
+    function renderOtcCategoryPills() {
+      document.getElementById('otcCategoryPills').innerHTML = OTC_CATEGORIES.map(cat => `
+        <button type="button" class="filter-pill ${selectedOtcCategory === cat ? 'active' : ''}" onclick="selectOtcCategory('${cat}')">
+          ${cat}
+        </button>
+      `).join('');
+    }
+
+    function selectOtcCategory(cat) {
+      selectedOtcCategory = cat;
+      if (selectedOtcSymptomId) {
+        const currentSym = OTC_SYMPTOMS.find(s => s.id === selectedOtcSymptomId);
+        if (currentSym && cat !== '전체' && currentSym.group !== cat) {
+          selectedOtcSymptomId = null;
+        }
+      }
+      renderOtcCategoryPills();
+      renderOtcSymptomPills();
+      renderOtcList();
+    }
+
+    function renderOtcSymptomPills() {
+      const visibleSyms = selectedOtcCategory === '전체'
+        ? OTC_SYMPTOMS
+        : OTC_SYMPTOMS.filter(s => s.group === selectedOtcCategory);
+
+      const labelEl = document.getElementById('otcSymptomBoxLabel');
+      if (labelEl) {
+        labelEl.textContent = selectedOtcCategory === '전체'
+          ? `세부 증상 선택 (${visibleSyms.length}종)`
+          : `${selectedOtcCategory} 세부 증상 (${visibleSyms.length}종)`;
+      }
+
+      const resetBtn = document.getElementById('otcResetSymBtn');
+      if (resetBtn) {
+        resetBtn.style.display = selectedOtcSymptomId ? 'inline-block' : 'none';
+      }
+
+      document.getElementById('otcSymptomPills').innerHTML = visibleSyms.map(sym => `
+        <button type="button" class="sym-chip ${selectedOtcSymptomId === sym.id ? 'active' : ''}" onclick="selectOtcSymptom('${sym.id}')">
+          ${escapeHtml(sym.name)}
+        </button>
+      `).join('');
+
+      const detailBox = document.getElementById('otcSymptomDetailBox');
+      const activeSym = selectedOtcSymptomId ? OTC_SYMPTOMS.find(s => s.id === selectedOtcSymptomId) : null;
+
+      if (!activeSym) {
+        detailBox.style.display = 'none';
+        detailBox.innerHTML = '';
+      } else {
+        detailBox.style.display = 'block';
+        detailBox.innerHTML = `
+          <div class="sym-detail-callout">
+            <div>
+              <div class="sym-detail-title">${escapeHtml(activeSym.group)} · ${escapeHtml(activeSym.name)}</div>
+              <div class="sym-detail-desc">${escapeHtml(activeSym.desc)}</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function selectOtcSymptom(symId) {
+      if (!symId || selectedOtcSymptomId === symId) {
+        selectedOtcSymptomId = null;
+      } else {
+        selectedOtcSymptomId = symId;
+      }
+      renderOtcSymptomPills();
+      renderOtcList();
+    }
+
+    function renderOtcList() {
+      const keyword = (document.getElementById('otcSearchInput').value || '').trim().toLowerCase();
+      const activeSym = selectedOtcSymptomId ? OTC_SYMPTOMS.find(s => s.id === selectedOtcSymptomId) : null;
+
+      const filtered = OTC_MEDICATIONS.filter(item => {
+        const matchCat = selectedOtcCategory === '전체' || item.category === selectedOtcCategory;
+        const matchSym = !activeSym || (Array.isArray(item.symptoms) && item.symptoms.includes(activeSym.name));
+        const matchKey = !keyword ||
+          item.title.toLowerCase().includes(keyword) ||
+          item.ingredient.toLowerCase().includes(keyword) ||
+          item.examples.toLowerCase().includes(keyword) ||
+          (item.dosage && item.dosage.toLowerCase().includes(keyword)) ||
+          item.uses.toLowerCase().includes(keyword) ||
+          (Array.isArray(item.symptoms) && item.symptoms.some(s => s.toLowerCase().includes(keyword)));
+        return matchCat && matchSym && matchKey;
+      });
+
+      const countLabel = document.getElementById('otcResultCountLabel');
+      if (countLabel) {
+        countLabel.textContent = activeSym
+          ? `'${activeSym.name}' 관련 일반의약품 (${filtered.length}종)`
+          : `일반의약품 · 성분 안내 (${filtered.length}종)`;
+      }
+
+      const listEl = document.getElementById('otcGuideList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div style="padding: 20px; text-align: center; font-size: 13px; color: var(--ink-muted); border: 1px dashed var(--border-hairline); border-radius: var(--radius-control);">검색 조건에 맞는 일반의약품 안내가 없습니다.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const symTags = (item.symptoms || []).map(symName => {
+          const isMatched = activeSym && activeSym.name === symName;
+          return `<span class="otc-sym-tag ${isMatched ? 'matched' : ''}">${escapeHtml(symName)}</span>`;
+        }).join('');
+
+        return `
+          <div class="otc-item ${highlightedOtcMedId === item.id ? 'highlighted-card' : ''}" id="otc-card-${item.id}">
+            <div class="otc-item-top">
+              <div>
+                <span class="otc-cat-badge">${escapeHtml(item.category)}</span>
+                <div class="otc-title">${escapeHtml(item.title)}</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="quickAddOtcToMeds('${item.id}')">+ 내 약에 추가</button>
+            </div>
+            ${symTags ? `<div class="otc-sym-tags">${symTags}</div>` : ''}
+            <div class="otc-grid-meta">
+              <div><strong>주요 성분:</strong> ${escapeHtml(item.ingredient)}</div>
+              <div><strong>대표 품목:</strong> ${escapeHtml(item.examples)}</div>
+              <div><strong>주요 효능:</strong> ${escapeHtml(item.uses)}</div>
+            </div>
+            <div class="otc-dosage-box">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <div><strong>1일 섭취(사용) 횟수 및 시간 간격:</strong> ${escapeHtml(item.dosage)}</div>
+            </div>
+            <div class="otc-caution"><strong>복용 주의:</strong> ${escapeHtml(item.caution)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function quickAddOtcToMeds(otcId) {
+      const item = OTC_MEDICATIONS.find(x => x.id === otcId);
+      if (!item) return;
+      const shortName = item.title.split('(')[0].trim();
+      if (state.meds.some(m => m.name === shortName)) {
+        showToast(`'${shortName}' 항목이 이미 내 약 목록에 등록되어 있습니다`);
+        return;
+      }
+      state.meds.push({
+        id: 'med_' + Date.now(),
+        name: shortName,
+        timeLabel: '필요시',
+        endDate: null,
+        prn: true
+      });
+      saveState();
+      renderToday();
+      showToast(`'${shortName}' 약이 필요시 복용 목록에 추가되었습니다`);
+    }
+
+    /* ================= TAB 4: AI Prompt Builder ================= */
+    function renderAiTab() {
+      renderAiSymGrid();
+    }
+
+    function renderAiSymGrid() {
+      document.getElementById('aiSymGrid').innerHTML = state.categories.map(cat => `
+        <button type="button" class="sym-cat-btn ${aiSelectedSyms.has(cat.name) ? 'selected-ai' : ''}" onclick="toggleAiSym('${escapeHtml(cat.name)}')">
+          ${getCategoryIcon(cat.icon)}
+          <span>${escapeHtml(cat.name)}</span>
+        </button>
+      `).join('');
+    }
+
+    function toggleAiSym(catName) {
+      if (aiSelectedSyms.has(catName)) {
+        aiSelectedSyms.delete(catName);
+      } else {
+        aiSelectedSyms.add(catName);
+      }
+      renderAiSymGrid();
+    }
+
+    function setAiSeverity(sev) {
+      aiSeverity = sev;
+      document.querySelectorAll('#aiSevBtns .sev-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sev === sev);
+      });
+    }
+
+    function setAiPurpose(purpose) {
+      aiPurpose = purpose;
+      document.querySelectorAll('#aiPurposeList .purpose-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.purpose === purpose);
+      });
+    }
+
+    function loadTodaySymptomsToAi() {
+      const today = getLocalDateStr();
+      const todaySyms = state.symptomLogs[today] || [];
+      if (todaySyms.length === 0) {
+        showToast('오늘 기록된 증상이 없습니다');
+        return;
+      }
+      aiSelectedSyms.clear();
+      const notes = [];
+      let maxLv = 1;
+      todaySyms.forEach(s => {
+        aiSelectedSyms.add(s.catName);
+        if (s.level > maxLv) maxLv = s.level;
+        notes.push(`${s.catName}(${s.level}단계${s.memo ? ', ' + s.memo : ''})`);
+      });
+      setAiSeverity(maxLv >= 4 ? '심함' : maxLv <= 2 ? '약함' : '보통');
+      document.getElementById('aiDetailInput').value = `오늘 기록된 증상: ${notes.join(' / ')}`;
+      renderAiSymGrid();
+      showToast('오늘 증상 기록을 불러왔습니다');
+    }
+
+    function generateAiPrompt() {
+      const detail = document.getElementById('aiDetailInput').value.trim();
+      const selectedList = Array.from(aiSelectedSyms);
+
+      if (selectedList.length === 0 && !detail) {
+        showToast('증상을 선택하거나 구체적인 내용을 입력해주세요');
+        return;
+      }
+
+      const includeMeds = document.getElementById('chkIncludeMeds').checked;
+      const includeCycle = document.getElementById('chkIncludeCycle').checked;
+      const analytics = getCycleAnalytics();
+
+      const lines = [
+        '현재 겪고 있는 증상과 복용 정보를 바탕으로 약국·병원 상담 전에 참고할 수 있도록 정리해 주세요.',
+        '',
+        '[1. 현재 증상 요약]',
+        `- 선택 증상: ${selectedList.length > 0 ? selectedList.join(', ') : '직접 입력 참조'}`,
+        `- 전반적 강도: ${aiSeverity}`,
+        `- 상세 설명: ${detail || '특이 추가 설명 없음'}`
+      ];
+
+      if (includeMeds) {
+        const medList = state.meds.map(m => `${m.name}(${m.timeLabel})`).join(', ');
+        lines.push('', '[2. 현재 복용·보유 중인 약]', `- ${medList || '등록된 약 없음'}`);
+      }
+
+      if (includeCycle) {
+        lines.push(
+          '',
+          '[3. 생리주기 상태]',
+          `- 적용 주기: ${analytics.effectiveCycle}일 (최근 시작일: ${analytics.lastStart || '미기록'}, 다음 예정일: ${analytics.nextPredictedStart || '미정'})`
+        );
+      }
+
+      lines.push('', '[4. 요청 질문]');
+      if (aiPurpose === 'interaction') {
+        lines.push(
+          '1) 현재 복용 중인 약들과 성분이 겹치거나 함께 복용할 때 피해야 할 일반의약품 성분이 있다면 알려주세요.',
+          '2) 약국에서 약사님께 증상을 설명하고 상비약을 구매할 때 꼭 확인해야 할 질문을 3가지로 정리해 주세요.'
+        );
+      } else if (aiPurpose === 'clinic') {
+        lines.push(
+          '1) 병원 진료 시 의사 선생님께 증상 경과를 빠짐없이 전달하기 위한 핵심 브리핑 3줄을 정리해 주세요.',
+          '2) 진료실에서 추가로 여쭤보면 좋을 질문 리스트를 알려주세요.'
+        );
+      } else {
+        lines.push(
+          '1) 현재 증상 완화를 위해 일상에서 실천할 수 있는 수면·식습관·휴식 관리법을 알려주세요.',
+          '2) 즉시 병원 진료를 받아야 하는 위험 신호(경고 증상)가 있다면 구분해 알려주세요.'
+        );
+      }
+
+      document.getElementById('aiPlaceholderBox').style.display = 'none';
+      document.getElementById('aiResultContainer').style.display = 'block';
+      document.getElementById('aiOutputTextarea').value = lines.join('\n');
+      showToast('맞춤형 AI 질문 프롬프트가 출력되었습니다');
+    }
+
+    function copyAiPrompt() {
+      const text = document.getElementById('aiOutputTextarea').value;
+      copyTextSafe(text, 'AI 질문 프롬프트가 복사되었습니다');
+    }
+
+    /* ================= TAB 5: Analytics & Settings ================= */
+    function renderSettings() {
+      const today = getLocalDateStr();
+      const analytics = getCycleAnalytics();
+
+      let totalScheduled = 0;
+      let totalTaken = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(today, -i);
+        const activeOnDay = state.meds.filter(m => !m.prn && (!m.endDate || m.endDate >= d));
+        const checks = state.medLogs[d] || {};
+        totalScheduled += activeOnDay.length;
+        activeOnDay.forEach(m => {
+          if (checks[m.id]) totalTaken++;
+        });
+      }
+
+      const rate = totalScheduled > 0 ? Math.round((totalTaken / totalScheduled) * 100) : 0;
+      document.getElementById('weeklyAdherenceLabel').textContent = `${rate}% (${totalTaken}/${totalScheduled}회)`;
+      document.getElementById('weeklyAdherenceFill').style.width = `${rate}%`;
+
+      const symMap = {};
+      for (let i = 0; i < 14; i++) {
+        const d = addDays(today, -i);
+        (state.symptomLogs[d] || []).forEach(s => {
+          if (!symMap[s.catName]) symMap[s.catName] = { count: 0, sumLv: 0 };
+          symMap[s.catName].count++;
+          symMap[s.catName].sumLv += Number(s.level) || 0;
+        });
+      }
+
+      const entries = Object.entries(symMap).sort((a, b) => b[1].count - a[1].count);
+      const maxCount = entries.length > 0 ? entries[0][1].count : 1;
+      const breakdownEl = document.getElementById('symptomBreakdownList');
+
+      if (entries.length === 0) {
+        breakdownEl.innerHTML = '<div style="font-size: 13px; color: var(--ink-muted); padding: 8px 0;">최근 14일간 기록된 증상이 없습니다.</div>';
+      } else {
+        breakdownEl.innerHTML = entries.map(([name, info]) => {
+          const avg = (info.sumLv / info.count).toFixed(1);
+          const pct = Math.round((info.count / maxCount) * 100);
+          return `
+            <div class="bar-row">
+              <span class="bar-name">${escapeHtml(name)}</span>
+              <div class="bar-track"><div class="bar-fill-rose" style="width: ${pct}%;"></div></div>
+              <span class="num" style="font-size: 12px; color: var(--ink-secondary); white-space: nowrap;">${info.count}회 · 평균 ${avg}단계</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('baseCycleInput').value = state.baseCycle;
+      document.getElementById('periodDurInput').value = state.periodDuration;
+      document.getElementById('activeCycleVal').textContent = `${analytics.effectiveCycle}일 주기`;
+      document.getElementById('cycleCalcNote').textContent = analytics.isAutoAdjusted
+        ? `실제 시작일 기록 ${analytics.intervals.length}회 간격 평균으로 자동 보정됨 (초기값 ${state.baseCycle}일)`
+        : `초기 설정 주기 ${state.baseCycle}일 적용 중 (시작일 2회 이상 기록 시 자동 계산)`;
+
+      const tagsEl = document.getElementById('cycleIntervalTags');
+      if (analytics.intervals.length === 0) {
+        tagsEl.innerHTML = `<span class="history-chip">시작일 기록 ${analytics.starts.length}회</span>`;
+      } else {
+        tagsEl.innerHTML = analytics.intervals.map(it => `
+          <span class="history-chip num">${it.from.slice(5)} → ${it.to.slice(5)} (<strong>${it.days}일</strong>)</span>
+        `).join('');
+      }
+
+      const recentSyms = [];
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(today, -i);
+        (state.symptomLogs[d] || []).forEach(s => {
+          recentSyms.push(`${d.slice(5)} ${s.catName}(${s.level}단계)`);
+        });
+      }
+      const medsSummary = state.meds.map(m => `${m.name}(${m.timeLabel})`).join(', ') || '없음';
+      const clinicText = [
+        `[Smart Medicine 건강 기록 요약 · ${today}]`,
+        `• 생리주기: 평균 ${analytics.effectiveCycle}일 (최근 시작일: ${analytics.lastStart || '미기록'})`,
+        `• 복용 중인 약: ${medsSummary}`,
+        `• 최근 7일 증상: ${recentSyms.length > 0 ? recentSyms.slice(0, 6).join(', ') : '특이 증상 기록 없음'}`
+      ].join('\n');
+
+      document.getElementById('clinicSummaryBox').textContent = clinicText;
+    }
+
+    function saveCycleConfig() {
+      const base = Number(document.getElementById('baseCycleInput').value);
+      const dur = Number(document.getElementById('periodDurInput').value);
+      if (base < 15 || base > 60) {
+        showToast('주기는 15일에서 60일 사이로 입력해주세요');
+        return;
+      }
+      state.baseCycle = base;
+      state.periodDuration = Math.max(2, Math.min(12, dur || 5));
+      saveState();
+      renderSettings();
+      renderToday();
+      showToast('생리주기 설정이 저장되었습니다');
+    }
+
+    function copyClinicSummary() {
+      const text = document.getElementById('clinicSummaryBox').textContent;
+      copyTextSafe(text, '병원·약국 상담용 요약이 복사되었습니다');
+    }
+
+    function downloadJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Smart_Medicine_백업_${getLocalDateStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON 백업 파일이 다운로드되었습니다');
+    }
+
+    function restoreJsonBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          state = { ...getDefaultState(), ...parsed };
+          saveState();
+          renderAll();
+          showToast('백업 데이터를 성공적으로 복원했습니다');
+        } catch (err) {
+          showToast('올바른 JSON 백업 파일이 아닙니다');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function renderAll() {
+      renderGuideBanner();
+      renderHomeView();
+      renderToday();
+      renderCalendar();
+      renderPharmacyTab();
+      renderAiTab();
+      renderSettings();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
